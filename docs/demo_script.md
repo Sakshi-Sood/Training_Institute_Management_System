@@ -21,7 +21,9 @@
    - Open **Setup → Permission Sets → SkillBridge Trainer Access** → show all fee fields (`Total_Fee__c`, `Amount_Paid__c`, `Balance_Due__c`, `Standard_Fee__c`) and `Payment__c` are hidden from Trainers.
 5. **Flows & Analytics**:
    - Open **Setup → Flows** → point out all 3 Active flows (Confirmation Email, 3-Day Payment Reminder scheduled path, Register & Enroll Screen Flow).
-   - Open **SkillBridge Executive Dashboard** (`LoggedInUser` Dynamic Dashboard) + Summary/Matrix reports (mention Joined report built via Report Builder from `docs/templates/Enrollment_Payment_Joined.report-meta.xml`).
+   - Open **SkillBridge Academy Home** → show **`Register and Enroll Student`** Screen Flow ready in one click.
+   - Open **SkillBridge Executive Dashboard** (`LoggedInUser` Dynamic Dashboard, `₹174K / ₹117K / ₹57K` active-only) + Summary, Matrix, and live Joined Report (`00OdM00000WbNEXUA3`).
+   - Mention assigned Role Hierarchy users (`Admin`, `Riya Counselor` w/ `SkillBridge_Counselor_Group`, `Arjun Trainer` w/ `SkillBridge_Trainer_Access`) and `PaymentTrigger` syncing `Amount_Paid__c`.
 
 ## Minute 2:30 – 4:00 | Part B: Database & Python OOP CLI Demo
 1. **ER Diagram & 3NF**:

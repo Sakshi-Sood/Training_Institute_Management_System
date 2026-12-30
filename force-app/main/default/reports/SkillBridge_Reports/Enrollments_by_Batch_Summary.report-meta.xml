@@ -27,7 +27,16 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>Enrollment__c.Balance_Due__c</field>
     </columns>
-    <description>Summary report showing enrollments grouped by Batch with fee totals and pending balances.</description>
+    <description>Summary report showing active (non-dropped) enrollments grouped by Batch with fee totals and pending balances.</description>
+    <filter>
+        <criteriaItems>
+            <column>Enrollment__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>notEqual</operator>
+            <value>Dropped</value>
+        </criteriaItems>
+    </filter>
     <format>Summary</format>
     <groupingsDown>
         <dateGranularity>Day</dateGranularity>

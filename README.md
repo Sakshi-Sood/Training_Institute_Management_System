@@ -1,7 +1,7 @@
 # SkillBridge Academy — Training Institute Management System
 
 Complete implementation of the **Mini Project: Training Institute Management System** (`Mini_Project_Training_Institute.pdf`) covering:
-- **Part A:** Salesforce Lightning App (`skillbridge-org`) — data model, 55-record CSV import, role hierarchy & FLS security, validation rules, formulas, Online/Classroom record types & layouts, 3 Active Flows, bulkified Apex trigger + tests (95% coverage), SOQL/SOSL/GraphQL queries, Summary/Matrix reports, and Dynamic Dashboard.
+- **Part A:** Salesforce Lightning App (`skillbridge-org`) — data model, 55-record CSV import, assigned role hierarchy & FLS security (`Admin` / `Counselor` / `Trainer`), validation rules, formulas, Online/Classroom record types & cleaned layouts, 3 Active Flows (Screen Flow embedded on App Home Page), bulkified `EnrollmentTrigger` & `PaymentTrigger` (`95%` org-wide coverage), SOQL/SOSL/GraphQL queries, Summary/Matrix/Joined reports, and Dynamic Dashboard.
 - **Part B:** Relational Database & OOP Console App — 3NF ER diagram, SQLite schema with PK/FK/UNIQUE/CHECK constraints, view & index, required SQL queries, atomic enrollment+payment transaction with rollback guarantee, OOP Python 3 CLI (`ABC`, inheritance, encapsulation, overriding, caching, custom exceptions), and automated tests.
 - **Part C:** AI-Assisted Development (ADLC) evidence — prompt, output summary, manual review refinements, and ADLC stage mapping.
 
@@ -15,18 +15,19 @@ Complete implementation of the **Mini Project: Training Institute Management Sys
 Training_Institute_Management_System/
 ├── force-app/main/default/     # Part A: Salesforce DX metadata (deployed & verified)
 │   ├── applications/           # SkillBridge_Academy Lightning App
-│   ├── classes/                # EnrollmentTriggerHandler + EnrollmentTriggerTest
+│   ├── classes/                # EnrollmentTriggerHandler, PaymentTriggerHandler & Tests
 │   ├── dashboards/             # SkillBridge_Executive_Dashboard (LoggedInUser)
+│   ├── flexipages/             # SkillBridge_Academy_Home (embeds Screen Flow)
 │   ├── flows/                  # 3 Active Flows (Email, 3-Day Reminder, Screen Flow)
-│   ├── layouts/                # Online/Classroom Batch + all object layouts
+│   ├── layouts/                # Online/Classroom Batch (cleaned actions) + object layouts
 │   ├── objects/                # 6 custom objects, formulas, roll-up, validations, RTs
 │   ├── permissionsetgroups/    # SkillBridge_Counselor_Group
 │   ├── permissionsets/         # Counselor, Trainer (fees hidden), Enrollment Ops
 │   ├── profiles/               # Minimal Admin.profile-meta.xml delta
-│   ├── reports/                # Summary & Matrix reports (Joined template in docs/)
-│   ├── roles/                  # Admin -> Counselor -> Trainer hierarchy
+│   ├── reports/                # Summary & Matrix (active-only); live Joined in org (XML template in docs/)
+│   ├── roles/                  # Admin -> Counselor -> Trainer hierarchy (assigned to org users)
 │   ├── tabs/                   # 6 custom object tabs
-│   └── triggers/               # Bulkified EnrollmentTrigger
+│   └── triggers/               # Bulkified EnrollmentTrigger & PaymentTrigger
 ├── data/students_50.csv        # 55 synthetic student records loaded into Salesforce
 ├── scripts/
 │   ├── soql/                   # Child-to-parent, parent-to-child, aggregate, GraphQL
@@ -43,7 +44,7 @@ Training_Institute_Management_System/
     ├── test_cases_and_results.md # Combined Part A + Part B test matrix
     ├── demo_script.md          # 3–5 minute live demo walkthrough
     ├── screenshots_checklist.md# Checklist of all 14 visual captures
-    ├── screenshots/            # All 14 captures complete (01,03,04,08 browser UI; 02,05-07,09 CLI/API; 10-14 Part B)
+    ├── screenshots/            # All 15 captures complete (01,03,04,08,15 UI; 02,05-07,09 CLI/API; 10-14 Part B)
     └── templates/              # Joined report reference XML
 ```
 
@@ -59,7 +60,7 @@ python -m part_b.app.main
 ```
 Automatically initializes and seeds `part_b/data/skillbridge.db` on first run if empty.
 
-### 2. Run Automated Tests (10/10 Passing)
+### 2. Run Automated Tests (11/11 Passing)
 ```powershell
 python -m unittest discover -s part_b/tests -v
 ```
@@ -76,8 +77,9 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Part A — Salesforce Quick Reference (`skillbridge-org`)
-- **Apex Test Run (`707dM000029oX20`)**: `7/7` passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, Org-Wide `95%`.
+- **Apex Test Run (`707dM000029qZ2R`)**: `8/8` methods (`10` incl. 2 `@TestSetup`) passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, `PaymentTrigger` `100%`, `PaymentTriggerHandler` `95%`, Org-Wide `95%`.
 - **Bulk Student Import (`750dM00001C6tC7QAJ`)**: `55/55` records imported from `data/students_50.csv`.
+- **Note on Part B CLI CRUD**: Interactive CRUD covers `Student` and `Trainer` (demonstrating the `Person` subclass hierarchy); `Enrollment + Payment` is handled via the atomic transaction option, while `Courses` and `Batches` are read-only reference records in the CLI.
 - **Live Query Verification**:
   ```powershell
   sf data query --target-org skillbridge-org --file scripts/soql/relationship_queries.soql

@@ -169,6 +169,31 @@ class TestPartB(unittest.TestCase):
             conn.close()
 
     # --- 5. Atomic Transaction & Rollback ---
+    def test_reenroll_after_drop_allowed(self) -> None:
+        # Student #10 is Dropped from Batch #4 in seed.sql; partial unique index allows re-enrollment
+        eid, pid = self.repo.enroll_with_payment(
+            student_id=10,
+            batch_id=4,
+            total_fee=32000.0,
+            due_date="2027-02-20",
+            payment_amount=16000.0,
+            payment_method="UPI",
+            transaction_ref="TXN-REENROLL-10",
+        )
+        self.assertGreater(eid, 0)
+        self.assertGreater(pid, 0)
+        # Second active enrollment for same student+batch must still be blocked
+        with self.assertRaises(TransactionRollbackError):
+            self.repo.enroll_with_payment(
+                student_id=10,
+                batch_id=4,
+                total_fee=32000.0,
+                due_date="2027-02-20",
+                payment_amount=5000.0,
+                payment_method="UPI",
+                transaction_ref="TXN-REENROLL-DUP",
+            )
+
     def test_atomic_transaction_commit(self) -> None:
         before_e = self.repo.count_rows("enrollments")
         before_p = self.repo.count_rows("payments")

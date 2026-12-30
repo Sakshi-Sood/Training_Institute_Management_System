@@ -2,8 +2,8 @@
 
 ## Part A: Salesforce (`skillbridge-org`)
 - **Org**: `sakshisood004@playful-raccoon-om3wsw.com` (Org Id: `00DdM00001CxqXvUAJ`)
-- **Apex Test Run ID**: `707dM000029oX20` — **`7 / 7` Passed (`100%`)**, `0` Failed, Execution Time: `3295 ms` (`Setup: 413 ms`, `Exec: 2882 ms`)
-- **Code Coverage**: `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** | **Org-Wide**: **`95%`**
+- **Apex Test Run ID**: `707dM000029qZ2R` — **`8 / 8` methods (`10` incl. 2 `@TestSetup`) Passed (`100%`)**, `0` Failed, Total Time: `4371 ms`
+- **Code Coverage**: `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** | `PaymentTrigger`: **`100%`** | `PaymentTriggerHandler`: **`95%`** | **Org-Wide**: **`95%`**
 
 | ID | Test Scenario | Verification Method | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -25,12 +25,15 @@
 | SF-16 | Reports & Dynamic Dashboard | `Report` / `Dashboard` SOQL check | Summary, Matrix deployed; Dashboard `Type = LoggedInUser` | Verified in org | **PASS** |
 | SF-17 | Joined Report (`MultiBlock`) | Created via Report Builder & verified via SOQL | Saved in `SkillBridge Reports` | `Enrollment_Payment_Joined` (`00OdM00000WbNEXUA3`, `MultiBlock`) live | **PASS** |
 | SF-18 | Email Deliverability | Setup → Email → Deliverability | Access level = `All email` | Confirmed **`All email`** | **PASS** |
+| SF-19 | `PaymentTrigger` sync | `PaymentTriggerTest.testInsertUpdateDeleteUndeleteSync` | `Amount_Paid__c` synced on insert/update/delete/undelete | `8k → 13k → 5k → 13k` (`100%` trigger / `95%` handler) | **PASS** |
+| SF-20 | Role Hierarchy & PSG/PS Assignments | Live `User` & `PermissionSetAssignment` SOQL | Admin, Counselor, Trainer assigned | `SkillBridge_Admin`, `SkillBridge_Counselor`+PSG, `SkillBridge_Trainer`+PS | **PASS** |
+| SF-21 | Home Page Screen Flow | `SkillBridge_Academy_Home` FlexiPage UI check | `Register_And_Enroll_Student` embedded on Home | Live with all 8 fields & 4 open batches | **PASS** |
 
 ---
 
 ## Part B: Database & Programming (SQLite + Python 3.13)
 - **Automated Suite**: `python -m unittest discover -s part_b/tests -v`
-- **Result**: **`10 / 10` Passed (`100%`)**, `0` Failed, Execution Time: `0.619s`
+- **Result**: **`11 / 11` Passed (`100%`)**, `0` Failed
 
 | ID | Test Scenario | Test / Verification | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -48,3 +51,4 @@
 | DB-12 | Rollback on simulated gateway failure | `test_atomic_transaction_rollback_simulated_failure` | Both rolled back; 0 orphaned rows | `enrollments: 10→10`, `payments: 9→9` | **PASS** |
 | DB-13 | Rollback on payment CHECK / UNIQUE failure | `test_atomic_transaction_rollback_payment_constraint_failure` | Enrollment rolled back when payment fails | 0 orphaned rows | **PASS** |
 | DB-14 | Rollback on full batch | `test_atomic_transaction_rollback_batch_full` | Transaction aborted before insert | 0 orphaned rows | **PASS** |
+| DB-15 | Re-enrollment after Drop (partial unique index) | `test_reenroll_after_drop_allowed` | Re-enroll succeeds; 2nd active enrollment blocked | Verified | **PASS** |

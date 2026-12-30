@@ -12,7 +12,16 @@
         <aggregateTypes>Sum</aggregateTypes>
         <field>Enrollment__c.Balance_Due__c</field>
     </columns>
-    <description>Matrix report cross-tabulating Course revenue and balances against Enrollment Status.</description>
+    <description>Matrix report cross-tabulating active (non-dropped) Course revenue and balances against Enrollment Status.</description>
+    <filter>
+        <criteriaItems>
+            <column>Enrollment__c.Status__c</column>
+            <columnToColumn>false</columnToColumn>
+            <isUnlocked>true</isUnlocked>
+            <operator>notEqual</operator>
+            <value>Dropped</value>
+        </criteriaItems>
+    </filter>
     <format>Matrix</format>
     <groupingsAcross>
         <dateGranularity>Day</dateGranularity>

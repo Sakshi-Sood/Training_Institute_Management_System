@@ -30,21 +30,64 @@
 
 ---
 
-## 3. AI Output Summary
-1. **Trigger & Handler (`with sharing`)**:
-   - Thin trigger (`EnrollmentTrigger.trigger`) delegating `before insert` / `before update` to `EnrollmentTriggerHandler.cls`.
-   - Zero SOQL/DML inside loops; bulk-fetches existing active enrollments and `Batch__c` capacities using `Set<Id>` maps.
-   - Composite key `Student__c|Batch__c` enforces duplicate detection against both existing DB rows and sibling records in the same bulk DML batch.
-   - Tracks `incomingSeatsByBatch` per batch so partial-success bulk inserts (`Database.insert(list, false)`) accept records up to capacity and reject only overflow records.
-2. **Unit Test Suite (`EnrollmentTriggerTest.cls`)**:
-   - `@TestSetup` creates reusable synthetic Course, Trainer, small (`Max_Capacity__c = 2`) & bulk (`Max_Capacity__c = 25`) Batches, and 30 Students.
-   - 7 test methods verifying positive insert + roll-up/formulas, full-batch block, existing duplicate block, mixed in-batch duplicate + overflow bulk insert, 25-record valid bulk insert, update reactivation/duplicate checks, and validation rules.
+## 3. Initial AI Output Excerpt (Before Review Refinements)
+Below is the representative initial draft generated for `EnrollmentTriggerHandler.cls` before human review refinements were applied:
+
+```apex
+// Initial draft excerpt (pre-review)
+Set<String> existingPairs = new Set<String>();
+for (Enrollment__c existing : [
+    SELECT Student__c, Batch__c
+    FROM Enrollment__c
+    WHERE Student__c IN :studentIds AND Batch__c IN :batchIds
+]) {
+    existingPairs.add(existing.Student__c + '-' + existing.Batch__c);
+}
+
+for (Enrollment__c rec : newList) {
+    String key = rec.Student__c + '-' + rec.Batch__c;
+    if (existingPairs.contains(key)) {
+        rec.addError('Duplicate enrollment.');
+        continue;
+    }
+    if (batch.Total_Enrolled__c + incoming + 1 > batch.Max_Capacity__c) {
+        rec.addError('Batch is full.');
+        continue;
+    }
+    incoming++;
+}
+```
+
+### Summary of Full Final Output
+1. **Triggers & Handlers (`with sharing`)**:
+   - `EnrollmentTrigger` + `EnrollmentTriggerHandler`: zero SOQL/DML inside loops; bulk-fetches active existing enrollments & `Batch__c` capacities; tracks `seenPairs` and `incomingSeatsByBatch` for partial DML (`Database.insert(list, false)`).
+   - `PaymentTrigger` + `PaymentTriggerHandler`: keeps `Enrollment__c.Amount_Paid__c` automatically synced with `SUM(Payment__c.Amount__c WHERE Status__c = 'Completed')` across insert/update/delete/undelete.
+2. **Unit Test Suites**:
+   - `EnrollmentTriggerTest.cls` (7 methods) + `PaymentTriggerTest.cls` (1 comprehensive lifecycle method) → **`8/8` methods (`10` incl. `@TestSetup`) passed, `95%` org-wide coverage**.
 3. **Query Scripts**:
    - Child-to-parent SOQL (`Enrollment__c` → `Student__r`, `Batch__r`, `Batch__r.Course__r`, `Batch__r.Trainer__r`).
    - Parent-to-child SOQL (`Batch__c` → `(SELECT ... FROM Enrollments__r)`).
    - Aggregate SOQL (`GROUP BY Batch__r.Course__r.Name HAVING COUNT(Id) > 0`).
    - Executable Anonymous Apex SOSL across `Student__c`, `Course__c`, and `Trainer__c`.
    - GraphQL `uiapi` query over `Enrollment__c`.
+
+### Before vs. After Refinement Highlights
+```diff
+- WHERE Student__c IN :studentIds AND Batch__c IN :batchIds
++ WHERE Student__c IN :studentIds
++   AND Batch__c IN :batchIds
++   AND Status__c != :STATUS_DROPPED
++   AND Id NOT IN :currentRecordIds
+```
+```diff
+- where: { Status__c: { ne: { value: "Dropped" } } }
++ where: { Status__c: { ne: "Dropped" } }
+```
+```diff
+- UNIQUE (student_id, batch_id)
++ CREATE UNIQUE INDEX IF NOT EXISTS idx_enrollments_active_unique
++   ON enrollments (student_id, batch_id) WHERE status <> 'Dropped';
+```
 
 ---
 

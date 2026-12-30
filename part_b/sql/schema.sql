@@ -63,11 +63,16 @@ CREATE TABLE IF NOT EXISTS enrollments (
     drop_reason      TEXT,
     total_fee        REAL    NOT NULL CHECK (total_fee >= 0),
     due_date         TEXT    NOT NULL,
-    UNIQUE (student_id, batch_id),
     CHECK (status <> 'Dropped' OR (drop_reason IS NOT NULL AND length(trim(drop_reason)) > 0)),
     FOREIGN KEY (student_id) REFERENCES students(student_id) ON DELETE RESTRICT,
     FOREIGN KEY (batch_id)   REFERENCES batches(batch_id)    ON DELETE RESTRICT
 );
+
+-- Partial UNIQUE index: blocks duplicate active enrollments while allowing re-enrollment after Drop
+-- (matches Salesforce EnrollmentTrigger behavior).
+CREATE UNIQUE INDEX IF NOT EXISTS idx_enrollments_active_unique
+    ON enrollments (student_id, batch_id)
+    WHERE status <> 'Dropped';
 
 CREATE TABLE IF NOT EXISTS payments (
     payment_id       INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,7 +108,10 @@ SELECT
     e.drop_reason,
     e.total_fee,
     COALESCE(SUM(CASE WHEN p.status = 'Completed' THEN p.amount ELSE 0 END), 0) AS amount_paid,
-    ROUND(e.total_fee - COALESCE(SUM(CASE WHEN p.status = 'Completed' THEN p.amount ELSE 0 END), 0), 2) AS balance_due,
+    CASE
+        WHEN e.status = 'Dropped' THEN 0.0
+        ELSE ROUND(e.total_fee - COALESCE(SUM(CASE WHEN p.status = 'Completed' THEN p.amount ELSE 0 END), 0), 2)
+    END                                                       AS balance_due,
     e.due_date
 FROM enrollments e
 JOIN students s ON s.student_id = e.student_id

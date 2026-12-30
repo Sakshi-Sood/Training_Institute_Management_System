@@ -3,7 +3,7 @@
 - **Target Org**: `skillbridge-org` (`sakshisood004@playful-raccoon-om3wsw.com`, Org Id: `00DdM00001CxqXvUAJ`, Status: `Connected`)
 - **API Version**: Project metadata & GraphQL endpoint `62.0` (Org runtime API `68.0`)
 - **Last Live Verification**: `2026-12-30` (read-only CLI/API audit + live `EnrollmentTriggerTest` run)
-- **Status**: Core metadata, security/FLS, all 3 active flows, Apex trigger/tests, data import, sample data, Summary/Matrix reports, and Dynamic Dashboard live-verified. Only Joined Report creation and 4 browser-only UI screenshots remain manual.
+- **Status**: **100% Complete.** Core metadata, assigned role hierarchy & FLS, all 3 active flows (Screen Flow on Home Page), `EnrollmentTrigger` + `PaymentTrigger` (`95%` coverage), 55-record import, active-only Summary/Matrix reports, live Joined Report (`00OdM00000WbNEXUA3`), Dynamic Dashboard (`₹174K / ₹117K / ₹57K`), Email Deliverability (`All email`), and all **15 / 15** screenshots verified live.
 
 ---
 
@@ -16,10 +16,10 @@
 | **Formula Fields** | `Enrollment__c.Balance_Due__c`, `Enrollment__c.Course_Name__c` (cross-object `Batch__r.Course__r.Name`), `Batch__c.Batch_Duration__c`, `Batch__c.Available_Seats__c` |
 | **Validation Rules** | `Batch__c.End_Date_After_Start_Date`, `Enrollment__c.Drop_Reason_Required_When_Dropped` |
 | **Record Types & Layouts** | `Batch__c.Online` -> `Batch-Online Layout`; `Batch__c.Classroom` -> `Batch-Classroom Layout`; default layouts for all 6 objects; `Admin.profile-meta.xml` delta assignments |
-| **Security** | Roles: `SkillBridge_Admin` -> `SkillBridge_Counselor` -> `SkillBridge_Trainer`. Permission Sets: `SkillBridge_Counselor_Access`, `SkillBridge_Trainer_Access` (`0PSdM00000hTNV9WAO`, verified below), `SkillBridge_Enrollment_Ops`. Permission Set Group: `SkillBridge_Counselor_Group` (`Status: Updated`). |
-| **Flows (Active — Verified Live)** | `Enrollment_Confirmation_Email` (v2, `ActiveVersionId: 301dM00004PfZB3QAN`, `RecordAfterSave` + fault path), `Enrollment_Payment_Reminder` (v2, `ActiveVersionId: 301dM00004PfZB4QAN`, `RecordAfterSave` `-3 Days` before `Due_Date__c` + fault path), `Register_And_Enroll_Student` (v1, `ActiveVersionId: 301dM00004PdnwVQAR`, Screen Flow) |
-| **Apex** | `EnrollmentTrigger.trigger`, `EnrollmentTriggerHandler.cls`, `EnrollmentTriggerTest.cls` |
-| **Reports & Dashboard** | Folder `SkillBridge Reports`: `Enrollments_by_Batch_Summary` (`00OdM00000Wb7L3UAJ`, `Summary`) & `Revenue_Matrix_Course_Status` (`00OdM00000Wb7L4UAJ`, `Matrix`). Folder `SkillBridge Dashboards`: `SkillBridge_Executive_Dashboard` (`01ZdM00000CZVDJUA5`, `Type: LoggedInUser`). *(Joined report `Enrollment_Payment_Joined` is not yet in org — manual UI step below.)* |
+| **Security** | Roles: `SkillBridge_Admin` → `SkillBridge_Counselor` → `SkillBridge_Trainer` (assigned live to Admin, `Riya Counselor`, and `Arjun Trainer`). Permission Sets: `SkillBridge_Counselor_Access`, `SkillBridge_Trainer_Access` (`0PSdM00000hTNV9WAO`, assigned to `Arjun Trainer`), `SkillBridge_Enrollment_Ops`. Permission Set Group: `SkillBridge_Counselor_Group` (`Status: Updated`, assigned to `Riya Counselor`). |
+| **Flows & Home Page** | `Enrollment_Confirmation_Email` (v2, `301dM00004PfZB3QAN`), `Enrollment_Payment_Reminder` (v2, `301dM00004PfZB4QAN`), `Register_And_Enroll_Student` (v1, `301dM00004PdnwVQAR`) — embedded live on `SkillBridge_Academy_Home` FlexiPage. |
+| **Apex** | `EnrollmentTrigger` + `EnrollmentTriggerHandler` + `EnrollmentTriggerTest`; `PaymentTrigger` + `PaymentTriggerHandler` (syncs `Enrollment__c.Amount_Paid__c` on insert/update/delete/undelete) + `PaymentTriggerTest`. |
+| **Reports & Dashboard** | Folder `SkillBridge Reports`: `Enrollments_by_Batch_Summary` (`00OdM00000Wb7L3UAJ`, `Summary`, active-only filter), `Revenue_Matrix_Course_Status` (`00OdM00000Wb7L4UAJ`, `Matrix`, active-only filter), & `Enrollment_Payment_Joined` (`00OdM00000WbNEXUA3`, `MultiBlock`). Folder `SkillBridge Dashboards`: `SkillBridge_Executive_Dashboard` (`01ZdM00000CZVDJUA5`, `Type: LoggedInUser`, `₹174K / ₹117K / ₹57K`). |
 
 ---
 
@@ -41,21 +41,22 @@
 ---
 
 ## 3. Apex Test Execution Summary
-- **Latest Live Verification Run ID**: `707dM000029oX20` *(prior baseline run: `707dM000029nOtl`, `1601 ms`)*
-- **Tests Run**: `7` test methods (`8` incl. `@TestSetup` method `setupData`)
-- **Passed / Failed / Skipped**: **`7 / 0 / 0` (100% Pass Rate)**
-- **Execution Timings (`707dM000029oX20`)**: Setup `413 ms` | Execution `2882 ms` | Total `3295 ms`
+- **Latest Live Verification Run ID**: `707dM000029qZ2R` *(prior runs: `707dM000029oX20`, `707dM000029nOtl`)*
+- **Tests Run**: `8` test methods (`10` incl. 2 `@TestSetup` methods)
+- **Passed / Failed / Skipped**: **`8 / 0 / 0` (100% Pass Rate)**
+- **Execution Timings (`707dM000029qZ2R`)**: Setup `1269 ms` | Execution `3102 ms` | Total `4371 ms`
 - **Individual Test Runtimes**:
-  - `testBlockDuplicateAgainstExisting`: Pass (`969 ms`)
-  - `testBlockDuplicatesWithinBulkInsertAndOverflow`: Pass (`294 ms`)
-  - `testBlockWhenBatchIsFull`: Pass (`191 ms`)
-  - `testBulkInsert25ValidEnrollments`: Pass (`521 ms`)
-  - `testPositiveEnrollmentAndRollup`: Pass (`166 ms`)
-  - `testUpdateReactivationAndDuplicateBlock`: Pass (`542 ms`)
-  - `testValidationRules`: Pass (`199 ms`)
+  - `PaymentTriggerTest.testInsertUpdateDeleteUndeleteSync`: Pass (`1212 ms`)
+  - `EnrollmentTriggerTest.testBlockDuplicateAgainstExisting`: Pass (`245 ms`)
+  - `EnrollmentTriggerTest.testBlockDuplicatesWithinBulkInsertAndOverflow`: Pass (`260 ms`)
+  - `EnrollmentTriggerTest.testBlockWhenBatchIsFull`: Pass (`196 ms`)
+  - `EnrollmentTriggerTest.testBulkInsert25ValidEnrollments`: Pass (`408 ms`)
+  - `EnrollmentTriggerTest.testPositiveEnrollmentAndRollup`: Pass (`135 ms`)
+  - `EnrollmentTriggerTest.testUpdateReactivationAndDuplicateBlock`: Pass (`490 ms`)
+  - `EnrollmentTriggerTest.testValidationRules`: Pass (`156 ms`)
 - **Code Coverage**:
-  - `EnrollmentTrigger`: **`100%`**
-  - `EnrollmentTriggerHandler`: **`95%`** (uncovered lines: null-guard defensive branches `21,31,90,96`)
+  - `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** (uncovered: `21,31,90,96`)
+  - `PaymentTrigger`: **`100%`** | `PaymentTriggerHandler`: **`95%`** (uncovered: `10`)
   - **Org Wide Coverage**: **`95%`**
 - **Evidence**: [`docs/screenshots/07_sf_trigger_block_full_duplicate.png`](screenshots/07_sf_trigger_block_full_duplicate.png) (CLI verified)
 
