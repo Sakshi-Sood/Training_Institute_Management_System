@@ -36,6 +36,15 @@
         </value>
     </processMetadataValues>
     <processType>Flow</processType>
+    <recordRollbacks>
+        <name>Roll_Back_Student</name>
+        <label>Roll Back Student</label>
+        <locationX>440</locationX>
+        <locationY>458</locationY>
+        <connector>
+            <targetReference>Error_Screen</targetReference>
+        </connector>
+    </recordRollbacks>
     <recordCreates>
         <name>Create_Enrollment</name>
         <label>Create Enrollment</label>
@@ -46,7 +55,7 @@
             <targetReference>Confirmation_Screen</targetReference>
         </connector>
         <faultConnector>
-            <targetReference>Error_Screen</targetReference>
+            <targetReference>Roll_Back_Student</targetReference>
         </faultConnector>
         <inputAssignments>
             <field>Amount_Paid__c</field>

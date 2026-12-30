@@ -58,6 +58,16 @@ public with sharing class EnrollmentTriggerHandler {
             return;
         }
 
+        // Lock the Batch rows before reading anything, so concurrent transactions enrolling into the
+        // same batch run one at a time and cannot both take the last seat or create the same pair.
+        // Total_Enrolled__c excludes Dropped.
+        Map<Id, Batch__c> batchMap = new Map<Id, Batch__c>([
+            SELECT Id, Name, Max_Capacity__c, Total_Enrolled__c
+            FROM Batch__c
+            WHERE Id IN :batchIds
+            FOR UPDATE
+        ]);
+
         // Track existing non-dropped Student+Batch pairs to detect duplicates.
         Set<String> existingPairs = new Set<String>();
         Set<Id> currentRecordIds = isUpdate ? oldMap.keySet() : new Set<Id>();
@@ -74,13 +84,6 @@ public with sharing class EnrollmentTriggerHandler {
                 existingPairs.add(buildPairKey(existing.Student__c, existing.Batch__c));
             }
         }
-
-        // Load Batch capacity and roll-up count (Total_Enrolled__c excludes Dropped).
-        Map<Id, Batch__c> batchMap = new Map<Id, Batch__c>([
-            SELECT Id, Name, Max_Capacity__c, Total_Enrolled__c
-            FROM Batch__c
-            WHERE Id IN :batchIds
-        ]);
 
         // Pre-seed seen pairs with already-active unchanged records in the same update batch.
         Set<String> seenPairs = new Set<String>();

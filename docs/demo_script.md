@@ -7,7 +7,7 @@
 
 ## Minute 0:30 – 2:30 | Part A: Salesforce Demo (`skillbridge-org`)
 1. **App & Data Model** (`SkillBridge Academy`):
-   - Open **Students** tab → show **55** synthetic records loaded via Bulk API (`data/students_50.csv`).
+   - Open **Students** tab → show **56** synthetic records: **55** loaded from `data/students_50.csv` (re-verified with Data Import Wizard) + **1** Screen Flow test record.
    - Show **Schema Builder** briefly (6 custom objects, `Enrollment__c` Master-Detail junction, Lookup to `Course__c` / `Trainer__c` / `Enrollment__c`, Roll-Up `Total_Enrolled__c`).
 2. **Record Types & Layouts**:
    - Open **`SF-ADM-Q1-Online`** (Online Delivery Details: Platform, Meeting URL, Recording Enabled).
@@ -16,7 +16,7 @@
    - Attempt saving a `Batch__c` with `End_Date__c <= Start_Date__c` → blocked by validation rule.
    - Attempt marking an `Enrollment__c` as `Dropped` without `Drop_Reason__c` → blocked by validation rule.
    - Attempt creating a duplicate `(Student__c, Batch__c)` Enrollment → blocked by `EnrollmentTrigger`.
-   - Note: `EnrollmentTriggerTest` + `PaymentTriggerTest` pass **`8/8` methods (`10` incl. 2 `@TestSetup`, `100%`)** with **`95%`** org-wide coverage (`100%` on both triggers).
+   - Note: `EnrollmentTriggerTest`, `PaymentTriggerTest` and `SecurityAccessTest` pass **`10/10` methods (`12` incl. 2 `@TestSetup`, `100%`)** with **`95%`** org-wide coverage (`100%` on both triggers).
 4. **Security (FLS)**:
    - Open **Setup → Permission Sets → SkillBridge Trainer Access** → show all fee fields (`Total_Fee__c`, `Amount_Paid__c`, `Balance_Due__c`, `Standard_Fee__c`) and `Payment__c` are hidden from Trainers.
 5. **Flows & Analytics**:
@@ -43,4 +43,6 @@
 
 ## Minute 4:00 – 4:30 | Part C: AI-Assisted ADLC Wrap-Up
 - Open [`docs/part_c_ai_adlc.md`](part_c_ai_adlc.md).
-- Highlight concrete human-in-the-loop refinements: dropping excluded from trigger duplicate/capacity counts, email Flow fault paths, non-reparentable Master-Detail test refactor, GraphQL filter fix, and SQLite connection closing fix.
+- Claude Code example 1: `FOR UPDATE` batch lock that prevents two users taking the last seat.
+- Claude Code example 2: role access tests that failed first, then the fixes that made them pass.
+- Walk through the six ADLC stages.

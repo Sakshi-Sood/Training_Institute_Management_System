@@ -17,13 +17,14 @@
 | **Validation Rules** | `Batch__c.End_Date_After_Start_Date`, `Enrollment__c.Drop_Reason_Required_When_Dropped` |
 | **Record Types & Layouts** | `Batch__c.Online` -> `Batch-Online Layout`; `Batch__c.Classroom` -> `Batch-Classroom Layout`; default layouts for all 6 objects; `Admin.profile-meta.xml` delta assignments |
 | **Security** | Roles: `SkillBridge_Admin` → `SkillBridge_Counselor` → `SkillBridge_Trainer` (assigned live to Admin, `Riya Counselor`, and `Arjun Trainer`). Permission Sets: `SkillBridge_Counselor_Access`, `SkillBridge_Trainer_Access` (`0PSdM00000hTNV9WAO`, assigned to `Arjun Trainer`), `SkillBridge_Enrollment_Ops`. Permission Set Group: `SkillBridge_Counselor_Group` (`Status: Updated`, assigned to `Riya Counselor`). |
-| **Flows & Home Page** | `Enrollment_Confirmation_Email` (v2, `301dM00004PfZB3QAN`), `Enrollment_Payment_Reminder` (v2, `301dM00004PfZB4QAN`), `Register_And_Enroll_Student` (v1, `301dM00004PdnwVQAR`) — embedded live on `SkillBridge_Academy_Home` FlexiPage. |
+| **Flows & Home Page** | `Enrollment_Confirmation_Email` (v2, `301dM00004PfZB3QAN`), `Enrollment_Payment_Reminder` (v2, `301dM00004PfZB4QAN`), `Register_And_Enroll_Student` (v2: rolls back the new Student if enrollment fails) — embedded live on `SkillBridge_Academy_Home` FlexiPage. |
 | **Apex** | `EnrollmentTrigger` + `EnrollmentTriggerHandler` + `EnrollmentTriggerTest`; `PaymentTrigger` + `PaymentTriggerHandler` (syncs `Enrollment__c.Amount_Paid__c` on insert/update/delete/undelete) + `PaymentTriggerTest`. |
 | **Reports & Dashboard** | Folder `SkillBridge Reports`: `Enrollments_by_Batch_Summary` (`00OdM00000Wb7L3UAJ`, `Summary`, active-only filter), `Revenue_Matrix_Course_Status` (`00OdM00000Wb7L4UAJ`, `Matrix`, active-only filter), & `Enrollment_Payment_Joined` (`00OdM00000WbNEXUA3`, `MultiBlock`). Folder `SkillBridge Dashboards`: `SkillBridge_Executive_Dashboard` (`01ZdM00000CZVDJUA5`, `Type: LoggedInUser`, `₹174K / ₹117K / ₹57K`). |
 
 ---
 
 ## 2. Security & FLS Live Verification (`SkillBridge_Trainer_Access`)
+- **Role access**: Trainer has View All on `Student__c` for rosters; Counselors get edit access to Students through the `Students_To_Counselors` sharing rule; both Enrollment master-detail fields need only read access on the parent; Standard Platform User has the Online and Classroom layouts.
 - **Permission Set**: `SkillBridge_Trainer_Access` (`0PSdM00000hTNV9WAO`)
 - **ObjectPermissions** (`totalSize: 5`, all Read-only — `Create/Edit/Delete/ViewAll/ModifyAll = false`):
   - `Batch__c`, `Course__c`, `Enrollment__c`, `Student__c`, `Trainer__c`
@@ -40,7 +41,10 @@
 
 ---
 
+- **Flow access**: `SkillBridge_Enrollment_Ops` (in the Counselor group) grants Run Flows.
+
 ## 3. Apex Test Execution Summary
+> **Current run `707dM000029r87L`**: `10/10` methods (`12` incl. 2 `@TestSetup`) passed, `95%` org-wide, including the two `SecurityAccessTest` role tests. The details below are from the earlier run shown in screenshot 07.
 - **Latest Live Verification Run ID**: `707dM000029qZ2R` *(prior runs: `707dM000029oX20`, `707dM000029nOtl`)*
 - **Tests Run**: `8` test methods (`10` incl. 2 `@TestSetup` methods)
 - **Passed / Failed / Skipped**: **`8 / 0 / 0` (100% Pass Rate)**
@@ -55,7 +59,7 @@
   - `EnrollmentTriggerTest.testUpdateReactivationAndDuplicateBlock`: Pass (`490 ms`)
   - `EnrollmentTriggerTest.testValidationRules`: Pass (`156 ms`)
 - **Code Coverage**:
-  - `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** (uncovered: `21,31,90,96`)
+  - `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** (uncovered: `21,31,93,99` after the batch-lock change; re-run `707dM000029qi3U` passed)
   - `PaymentTrigger`: **`100%`** | `PaymentTriggerHandler`: **`95%`** (uncovered: `10`)
   - **Org Wide Coverage**: **`95%`**
 - **Evidence**: [`docs/screenshots/07_sf_trigger_block_full_duplicate.png`](screenshots/07_sf_trigger_block_full_duplicate.png) (CLI verified)
@@ -63,6 +67,7 @@
 ---
 
 ## 4. Data Load & Query Verification Results
+> Counts below are a snapshot taken **before** the live Screen Flow test. That test added 1 Student and 1 Enrollment (`ENR-00008`, `SF-ADM-Q1-Online`), so the org now holds 56 students and 9 enrollments (8 active).
 - **Bulk Import (`data/students_50.csv`)**: Job ID `750dM00001C6tC7QAJ` (`V2Ingest`, `insert` on `Student__c`, `lineEnding: LF`, `state: JobComplete`, `totalProcessingTime: 116 ms`, `apiActiveProcessingTime: 51 ms`) — **`55 / 55` processed, `0` failed**.
 - **Live SOQL Record Counts**:
   - `Student__c`: **`55`**
@@ -97,7 +102,7 @@
    - All 3 reports (`Summary`, `Matrix`, `Joined`) & Dynamic Dashboard match identically across **`8` active enrollments**: **`₹1,92,000.00` Billed / `₹1,17,000.00` Collected / `₹75,000.00` Pending** (original 7 active `₹1,74,000 / ₹1,17,000 / ₹57,000` + live Screen Flow test `ENR-00008` `₹18,000 / ₹0 / ₹18,000`).
 2. **Email Deliverability & Live Flow Proofs**:
    - **Setup → Email → Deliverability**: confirmed **`All email`**.
-   - **Screen Flow (`Register_And_Enroll_Student`) & Confirmation Email (`Enrollment_Confirmation_Email`)**: submitted live test **`Sakshi Email Verify`** (`sakshisood004@gmail.com`, `Due_Date__c = 2027-01-05`) on `SkillBridge Academy` Home Page → created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) and verified **`Confirmation_Sent__c = true`** (proving email dispatch succeeded without hitting the fault path). *(Check `sakshisood004@gmail.com` inbox for message arrival confirmation.)*
+   - **Screen Flow (`Register_And_Enroll_Student`) & Confirmation Email (`Enrollment_Confirmation_Email`)**: submitted live test **`Sakshi Email Verify`** (a test inbox, `Due_Date__c = 2027-01-05`) on `SkillBridge Academy` Home Page → created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) and verified **`Confirmation_Sent__c = true`** (proving email dispatch succeeded without hitting the fault path). *(Check a test inbox inbox for message arrival confirmation.)*
    - **Scheduled 3-Day Payment Reminder (`Enrollment_Payment_Reminder`)**: verified live in **Setup → Environments → Monitoring → Time-Based Automations** — all **`8`** active enrollments (`ENR-00000`–`ENR-00006` + `ENR-00008`, excluding Dropped `ENR-00007`) have queued `Flow Scheduled Path` jobs (`ENR-00008` scheduled **`02/01/2027, 12:00 am`**, exactly 3 days before `Due_Date__c`).
    - *Note*: Historical seeded enrollments `ENR-00000`–`ENR-00007` still show `Confirmation_Sent__c = false` because they used fictional `@example.com` addresses seeded prior to the live inbox test.
 3. **Data Import Wizard Executed (Zero Duplicates)**:

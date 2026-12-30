@@ -15,7 +15,7 @@ Complete implementation of the **Mini Project: Training Institute Management Sys
 Training_Institute_Management_System/
 ├── force-app/main/default/     # Part A: Salesforce DX metadata (deployed & verified)
 │   ├── applications/           # SkillBridge_Academy Lightning App
-│   ├── classes/                # EnrollmentTriggerHandler, PaymentTriggerHandler & Tests
+│   ├── classes/                # EnrollmentTriggerHandler, PaymentTriggerHandler, trigger & access tests
 │   ├── dashboards/             # SkillBridge_Executive_Dashboard (LoggedInUser)
 │   ├── flexipages/             # SkillBridge_Academy_Home (embeds Screen Flow)
 │   ├── flows/                  # 3 Active Flows (Email, 3-Day Reminder, Screen Flow)
@@ -23,8 +23,9 @@ Training_Institute_Management_System/
 │   ├── objects/                # 6 custom objects, formulas, roll-up, validations, RTs
 │   ├── permissionsetgroups/    # SkillBridge_Counselor_Group
 │   ├── permissionsets/         # Counselor, Trainer (fees hidden), Enrollment Ops
-│   ├── profiles/               # Minimal Admin.profile-meta.xml delta
+│   ├── profiles/               # Record type layout assignments (Admin, Standard Platform User)
 │   ├── reports/                # Summary & Matrix (active-only); live Joined in org (XML template in docs/)
+│   ├── sharingRules/           # Student records shared to Counselors (edit)
 │   ├── roles/                  # Admin -> Counselor -> Trainer hierarchy (assigned to org users)
 │   ├── tabs/                   # 6 custom object tabs
 │   └── triggers/               # Bulkified EnrollmentTrigger & PaymentTrigger
@@ -42,8 +43,9 @@ Training_Institute_Management_System/
     ├── part_a_verification.md  # Org deploy, tests, data load, manual UI steps
     ├── part_c_ai_adlc.md       # Prompt, output summary, refinements & ADLC map
     ├── test_cases_and_results.md # Combined Part A + Part B test matrix
+    ├── demo/                   # Demo video (voiceover + burned-in subtitles) and .srt
     ├── demo_script.md          # 3–5 minute live demo walkthrough
-    ├── screenshots_checklist.md# Checklist of all 14 visual captures
+    ├── screenshots_checklist.md# Checklist of all 17 visual captures
     ├── screenshots/            # All 17 captures complete (01,03,04,08,15-17 UI; 02,05-07,09 CLI/API; 10-14 Part B)
     └── templates/              # Joined report reference XML
 ```
@@ -77,7 +79,7 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Part A — Salesforce Quick Reference (`skillbridge-org`)
-- **Apex Test Run (`707dM000029qZ2R`)**: `8/8` methods (`10` incl. 2 `@TestSetup`) passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, `PaymentTrigger` `100%`, `PaymentTriggerHandler` `95%`, Org-Wide `95%`.
+- **Apex Test Run (`707dM000029r87L`)**: `10/10` methods (`12` incl. 2 `@TestSetup`) passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, `PaymentTrigger` `100%`, `PaymentTriggerHandler` `95%`, Org-Wide `95%`.
 - **Bulk Student Import (`750dM00001C6tC7QAJ`)**: `55/55` records imported from `data/students_50.csv`.
 - **Note on Part B CLI CRUD**: Interactive CRUD covers `Student` and `Trainer` (demonstrating the `Person` subclass hierarchy); `Enrollment + Payment` is handled via the atomic transaction option, while `Courses` and `Batches` are read-only reference records in the CLI.
 - **Live Query Verification**:
@@ -91,10 +93,11 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Documentation Links
+- [Demo Video (about 5 minutes)](docs/demo/SkillBridge_Demo.mp4) · [Subtitles](docs/demo/SkillBridge_Demo.srt)
 - [Part A Verification & Manual UI Steps](docs/part_a_verification.md)
 - [Part B ER Diagram & 3NF Normalization](part_b/docs/er_diagram.md)
 - [Part B SQL Verification Outputs](part_b/docs/sql_verification.md)
 - [Part C AI-Assisted Development (ADLC)](docs/part_c_ai_adlc.md)
 - [Combined Test Cases & Results](docs/test_cases_and_results.md)
 - [3–5 Minute Demo Script](docs/demo_script.md)
-- [Screenshots Checklist (14 Captures)](docs/screenshots_checklist.md)
+- [Screenshots Checklist (17 Captures)](docs/screenshots_checklist.md)

@@ -185,7 +185,10 @@ def run_cli(repo: SkillBridgeRepository) -> None:
 def main() -> int:
     repo = SkillBridgeRepository()
     repo.initialize_db(seed_if_empty=True)
-    run_cli(repo)
+    try:
+        run_cli(repo)
+    except (EOFError, KeyboardInterrupt):
+        print("\nGoodbye!")
     return 0
 
 

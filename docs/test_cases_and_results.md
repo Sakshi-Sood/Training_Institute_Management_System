@@ -2,8 +2,10 @@
 
 ## Part A: Salesforce (`skillbridge-org`)
 - **Org**: `sakshisood004@playful-raccoon-om3wsw.com` (Org Id: `00DdM00001CxqXvUAJ`)
-- **Apex Test Run ID**: `707dM000029qZ2R` — **`8 / 8` methods (`10` incl. 2 `@TestSetup`) Passed (`100%`)**, `0` Failed, Total Time: `4371 ms`
+- **Apex Test Run ID**: `707dM000029r87L` — **`10 / 10` methods (`12` incl. 2 `@TestSetup`) Passed (`100%`)**, `0` Failed
 - **Code Coverage**: `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** | `PaymentTrigger`: **`100%`** | `PaymentTriggerHandler`: **`95%`** | **Org-Wide**: **`95%`**
+
+> SF-11 to SF-15 row counts were recorded before the SF-21 live test added `ENR-00008`.
 
 | ID | Test Scenario | Verification Method | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -27,11 +29,16 @@
 | SF-18 | Email Deliverability | Setup → Email → Deliverability | Access level = `All email` | Confirmed **`All email`** | **PASS** |
 | SF-19 | `PaymentTrigger` sync | `PaymentTriggerTest.testInsertUpdateDeleteUndeleteSync` | `Amount_Paid__c` synced on insert/update/delete/undelete | `8k → 13k → 5k → 13k` (`100%` trigger / `95%` handler) | **PASS** |
 | SF-20 | Role Hierarchy & PSG/PS Assignments | Live `User` & `PermissionSetAssignment` SOQL | Admin, Counselor, Trainer assigned | `SkillBridge_Admin`, `SkillBridge_Counselor`+PSG, `SkillBridge_Trainer`+PS | **PASS** |
-| SF-21 | Home Page Screen Flow (end-to-end) | Live form submit (`Sakshi Email Verify`, `sakshisood004@gmail.com`) | Creates `Student__c` + `Enrollment__c` | Created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) | **PASS** |
+| SF-21 | Home Page Screen Flow (end-to-end) | Live form submit (`Sakshi Email Verify`, a test inbox) | Creates `Student__c` + `Enrollment__c` | Created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) | **PASS** |
 | SF-22 | Confirmation Email Flow | Live SOQL check on `ENR-00008` after Screen Flow | `Confirmation_Sent__c = true` (no fault hit) | **`Confirmation_Sent__c = true`** *(confirm inbox arrival)* | **PASS** |
 | SF-23 | Scheduled 3-Day Payment Reminder Flow | Setup → Monitoring → Time-Based Automations | Queued `-3 Days` before `Due_Date__c` | **`8`** queued `Flow Scheduled Path` jobs (`ENR-00008` → `02/01/2027, 12:00 am`) | **PASS** |
 | SF-24 | Data Import Wizard (`Upsert` by `Email__c`) | Setup → Data Import Wizard (`students_50.csv`) | `55` processed, `0` failed, `0` duplicates | Job **`750dM00001C7x2QQAR`**: `55/0` `Completed`; `56` total (`55` + `1` test) | **PASS** |
 | SF-25 | Joined Report active-only filter | Report Builder (`Status != Dropped`) | Matches Summary/Matrix/Dashboard (`₹1,92,000 / ₹75,000`) | Block 1: `8` rows, `₹1,92,000 / ₹75,000` (excl. `ENR-00007`) | **PASS** |
+| SF-26 | Counselor enrolls and records a payment for records they do not own | `SecurityAccessTest.counselorCanEnrollAndRecordPayment` | Enrollment + Payment saved in user mode; `Amount_Paid__c = 4000` | Matched | **PASS** |
+| SF-27 | Trainer sees roster, no fee or payment access | `SecurityAccessTest.trainerSeesRosterWithoutFees` | Student and Enrollment visible; fee fields and `Payment__c` not accessible | Matched | **PASS** |
+| SF-28 | Record type layouts for Counselor/Trainer profile | `ProfileLayout` Tooling API query | Online and Classroom layouts assigned | Assigned | **PASS** |
+| SF-29 | Counselor has permission to run the screen flow | `PermissionSet` SOQL on `SkillBridge_Counselor_Group` | `PermissionsRunFlow = true` | `true` | **PASS** |
+| SF-30 | Screen flow as Counselor, full batch | Login As Counselor → enroll into a full batch | Error screen; no Student record left behind | Not yet run (manual) | **PENDING** |
 
 ---
 

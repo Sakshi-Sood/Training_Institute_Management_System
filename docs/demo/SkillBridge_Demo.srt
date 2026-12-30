@@ -1,0 +1,279 @@
+1
+00:00:00,300 --> 00:00:05,102
+This is SkillBridge Academy, a training institute management system.
+
+2
+00:00:05,152 --> 00:00:11,096
+Spreadsheets caused duplicate records, overbooked batches and missed fee follow ups.
+
+3
+00:00:11,146 --> 00:00:15,948
+The solution has a Salesforce app, a database application in Python,
+
+4
+00:00:15,998 --> 00:00:17,946
+and AI assisted development.
+
+5
+00:00:19,220 --> 00:00:22,291
+This is the SkillBridge Academy Lightning app.
+
+6
+00:00:22,341 --> 00:00:26,091
+There are tabs for students, courses, trainers, batches,
+
+7
+00:00:26,141 --> 00:00:31,587
+enrollments and payments, and the registration screen flow sits on the home page.
+
+8
+00:00:32,860 --> 00:00:38,280
+Sample student records were loaded from a CSV file with the Data Import Wizard.
+
+9
+00:00:38,330 --> 00:00:41,327
+All names and email addresses are synthetic.
+
+10
+00:00:42,580 --> 00:00:46,490
+Enrollment is the junction object between Student and Batch.
+
+11
+00:00:46,540 --> 00:00:51,572
+Course Name is a cross object formula, and Balance Due is calculated from the
+
+12
+00:00:51,622 --> 00:00:53,552
+total fee and the amount paid.
+
+13
+00:00:54,820 --> 00:00:56,974
+Batches have two record types.
+
+14
+00:00:57,024 --> 00:01:02,266
+The online layout shows the platform, meeting link and recording option.
+
+15
+00:01:02,316 --> 00:01:07,337
+Total Enrolled is a roll up summary, and Batch Duration is a formula.
+
+16
+00:01:08,580 --> 00:01:14,043
+The classroom layout shows the campus, room number and seating capacity instead.
+
+17
+00:01:15,300 --> 00:01:17,252
+Now the validation rules.
+
+18
+00:01:17,302 --> 00:01:21,256
+I set the end date before the start date and save.
+
+19
+00:01:21,306 --> 00:01:23,018
+The record is blocked.
+
+20
+00:01:24,260 --> 00:01:29,575
+Next, I mark an enrollment as dropped without giving a drop reason.
+
+21
+00:01:29,625 --> 00:01:31,738
+Again, the save is blocked.
+
+22
+00:01:32,980 --> 00:01:37,150
+The Apex trigger prevents duplicate enrollments and full batches,
+
+23
+00:01:37,200 --> 00:01:38,968
+and it handles bulk inserts.
+
+24
+00:01:39,018 --> 00:01:43,643
+Here I try to enroll the same student into the same batch a second time,
+
+25
+00:01:43,693 --> 00:01:45,396
+and the trigger rejects it.
+
+26
+00:01:46,660 --> 00:01:48,332
+This is the screen flow.
+
+27
+00:01:48,382 --> 00:01:53,141
+It registers a new student and enrolls them in a batch in one step.
+
+28
+00:01:53,191 --> 00:01:58,882
+I enter the student details, choose an open batch, set the fee and the due date,
+
+29
+00:01:58,932 --> 00:01:59,672
+and submit.
+
+30
+00:02:00,940 --> 00:02:03,531
+The student and enrollment are created.
+
+31
+00:02:03,581 --> 00:02:07,460
+A record triggered flow then sends the confirmation email.
+
+32
+00:02:07,510 --> 00:02:12,541
+This org has used up its daily email allowance, so the fault path keeps the
+
+33
+00:02:12,591 --> 00:02:15,860
+enrollment and leaves Confirmation Sent unticked.
+
+34
+00:02:15,910 --> 00:02:20,195
+This earlier enrollment, sent within the limit, shows it ticked.
+
+35
+00:02:21,460 --> 00:02:24,174
+Here are the three flows in Flow Builder.
+
+36
+00:02:24,224 --> 00:02:28,693
+This record triggered flow sends the enrollment confirmation email.
+
+37
+00:02:29,940 --> 00:02:35,598
+The payment reminder uses a scheduled path, which runs three days before the due date.
+
+38
+00:02:36,860 --> 00:02:41,916
+This screen flow registers and enrolls a student, and rolls back the new student
+
+39
+00:02:41,966 --> 00:02:43,448
+if the enrollment fails.
+
+40
+00:02:44,700 --> 00:02:50,301
+For reporting, this is the summary report of active enrollments grouped by batch,
+
+41
+00:02:50,351 --> 00:02:51,418
+with fee totals.
+
+42
+00:02:52,660 --> 00:02:57,198
+The matrix report shows course revenue against enrollment status.
+
+43
+00:02:58,460 --> 00:03:02,728
+The joined report puts enrollment fees next to batch capacity.
+
+44
+00:03:03,980 --> 00:03:08,900
+The dynamic dashboard runs as the logged in user, so each viewer sees only the
+
+45
+00:03:08,950 --> 00:03:10,748
+data they are allowed to see.
+
+46
+00:03:12,020 --> 00:03:16,964
+Security uses a role hierarchy, permission sets and a permission set group.
+
+47
+00:03:17,014 --> 00:03:22,159
+These live Apex tests confirm that a counselor can enroll and record payments,
+
+48
+00:03:22,209 --> 00:03:26,621
+while a trainer sees the class roster but no fee or payment fields.
+
+49
+00:03:27,900 --> 00:03:33,162
+Here are the queries running against the org: two relationship queries,
+
+50
+00:03:33,212 --> 00:03:37,203
+an aggregate query, a SOSL search and a GraphQL query.
+
+51
+00:03:38,460 --> 00:03:42,382
+Part B models the same process in a relational database.
+
+52
+00:03:42,432 --> 00:03:47,560
+This is the entity relationship diagram, normalised to third normal form,
+
+53
+00:03:47,610 --> 00:03:51,816
+with primary, foreign and unique keys and check constraints.
+
+54
+00:03:53,060 --> 00:03:58,526
+This is the Python console application, built on a Person base class with Student
+
+55
+00:03:58,576 --> 00:04:00,093
+and Trainer subclasses.
+
+56
+00:04:00,143 --> 00:04:02,681
+Option one lists both polymorphically.
+
+57
+00:04:02,731 --> 00:04:07,925
+Option eleven runs the pending fees join, the revenue query with group by and
+
+58
+00:04:07,975 --> 00:04:11,331
+having, and the above average enrollment subquery.
+
+59
+00:04:12,580 --> 00:04:16,970
+Option ten saves an enrollment and a payment in one transaction,
+
+60
+00:04:17,020 --> 00:04:19,191
+then forces the payment to fail.
+
+61
+00:04:19,241 --> 00:04:23,007
+Both are rolled back, and the row counts do not change.
+
+62
+00:04:24,260 --> 00:04:28,805
+The automated Python tests cover the object model, constraints,
+
+63
+00:04:28,855 --> 00:04:31,723
+queries and transactions, and they pass.
+
+64
+00:04:32,980 --> 00:04:39,167
+Part C records the AI assisted work: the prompts, the output, what changed and why.
+
+65
+00:04:39,217 --> 00:04:45,030
+With Claude Code, a row lock was added to stop two users taking the last seat,
+
+66
+00:04:45,080 --> 00:04:50,892
+and role access tests were written that failed first and then passed after the
+
+67
+00:04:50,942 --> 00:04:51,193
+fix.
+
+68
+00:04:51,243 --> 00:04:57,205
+Each step followed the plan, generate, review, test, verify and document stages.
+
+69
+00:04:58,460 --> 00:05:05,191
+That covers the Salesforce app, the database application and the AI assisted development.
+
+70
+00:05:05,241 --> 00:05:05,953
+Thank you.
