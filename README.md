@@ -37,14 +37,14 @@ Training_Institute_Management_System/
 │   ├── data/skillbridge.db     # Pre-seeded SQLite database
 │   ├── docs/                   # er_diagram.md, sql_verification.md
 │   ├── sql/                    # schema.sql, seed.sql, queries.sql
-│   └── tests/test_part_b.py    # 10 automated unit & integration tests
+│   └── tests/test_part_b.py    # 11 automated unit & integration tests
 └── docs/
     ├── part_a_verification.md  # Org deploy, tests, data load, manual UI steps
     ├── part_c_ai_adlc.md       # Prompt, output summary, refinements & ADLC map
     ├── test_cases_and_results.md # Combined Part A + Part B test matrix
     ├── demo_script.md          # 3–5 minute live demo walkthrough
     ├── screenshots_checklist.md# Checklist of all 14 visual captures
-    ├── screenshots/            # All 15 captures complete (01,03,04,08,15 UI; 02,05-07,09 CLI/API; 10-14 Part B)
+    ├── screenshots/            # All 17 captures complete (01,03,04,08,15-17 UI; 02,05-07,09 CLI/API; 10-14 Part B)
     └── templates/              # Joined report reference XML
 ```
 

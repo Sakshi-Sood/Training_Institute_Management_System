@@ -82,7 +82,7 @@ erDiagram
 | --- | --- | --- |
 | `courses` → `batches` | `1 : N` | A course can run in many batches; each batch delivers exactly one course (`ON DELETE RESTRICT`). |
 | `trainers` → `batches` | `1 : N` | A trainer can teach many batches; a batch optionally has one assigned trainer (`ON DELETE SET NULL`). |
-| `students` ↔ `batches` | `M : N` via `enrollments` | Resolved by the `enrollments` junction table with `UNIQUE(student_id, batch_id)`. |
+| `students` ↔ `batches` | `M : N` via `enrollments` | Resolved by the `enrollments` junction table with a partial unique index `idx_enrollments_active_unique` on `(student_id, batch_id) WHERE status <> 'Dropped'` (prevents duplicate active enrollments while allowing re-enrollment after dropping). |
 | `enrollments` → `payments` | `1 : N` | An enrollment supports multiple partial/installment payments (`ON DELETE RESTRICT`). |
 
 ---

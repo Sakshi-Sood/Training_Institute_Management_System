@@ -16,13 +16,13 @@
    - Attempt saving a `Batch__c` with `End_Date__c <= Start_Date__c` → blocked by validation rule.
    - Attempt marking an `Enrollment__c` as `Dropped` without `Drop_Reason__c` → blocked by validation rule.
    - Attempt creating a duplicate `(Student__c, Batch__c)` Enrollment → blocked by `EnrollmentTrigger`.
-   - Note: `EnrollmentTriggerTest` passes **7/7 (100%)** with **95%** org-wide coverage (`100%` on trigger).
+   - Note: `EnrollmentTriggerTest` + `PaymentTriggerTest` pass **`8/8` methods (`10` incl. 2 `@TestSetup`, `100%`)** with **`95%`** org-wide coverage (`100%` on both triggers).
 4. **Security (FLS)**:
    - Open **Setup → Permission Sets → SkillBridge Trainer Access** → show all fee fields (`Total_Fee__c`, `Amount_Paid__c`, `Balance_Due__c`, `Standard_Fee__c`) and `Payment__c` are hidden from Trainers.
 5. **Flows & Analytics**:
    - Open **Setup → Flows** → point out all 3 Active flows (Confirmation Email, 3-Day Payment Reminder scheduled path, Register & Enroll Screen Flow).
-   - Open **SkillBridge Academy Home** → show **`Register and Enroll Student`** Screen Flow ready in one click.
-   - Open **SkillBridge Executive Dashboard** (`LoggedInUser` Dynamic Dashboard, `₹174K / ₹117K / ₹57K` active-only) + Summary, Matrix, and live Joined Report (`00OdM00000WbNEXUA3`).
+   - Open **SkillBridge Academy Home** → show **`Register and Enroll Student`** Screen Flow ready in one click (live test `ENR-00008` proved `Confirmation_Sent__c = true` and queued `Enrollment_Payment_Reminder` in **Setup → Time-Based Automations**).
+   - Open **SkillBridge Executive Dashboard** (`LoggedInUser` Dynamic Dashboard, `₹192K / ₹117K / ₹75K` active-only across 8 active enrollments) + Summary, Matrix, and filtered Joined Report (`00OdM00000WbNEXUA3`, `Status != Dropped`).
    - Mention assigned Role Hierarchy users (`Admin`, `Riya Counselor` w/ `SkillBridge_Counselor_Group`, `Arjun Trainer` w/ `SkillBridge_Trainer_Access`) and `PaymentTrigger` syncing `Amount_Paid__c`.
 
 ## Minute 2:30 – 4:00 | Part B: Database & Python OOP CLI Demo
@@ -39,7 +39,7 @@
    ```powershell
    python -m unittest discover -s part_b/tests -v
    ```
-   - Highlight **10 / 10 tests passing in < 1 second**.
+   - Highlight **11 / 11 tests passing in < 1 second**.
 
 ## Minute 4:00 – 4:30 | Part C: AI-Assisted ADLC Wrap-Up
 - Open [`docs/part_c_ai_adlc.md`](part_c_ai_adlc.md).

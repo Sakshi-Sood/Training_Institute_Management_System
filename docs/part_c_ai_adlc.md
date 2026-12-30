@@ -1,5 +1,9 @@
 # Part C: AI-Assisted Development (ADLC Evidence)
 
+## 0. AI Tool Used
+- **Tool / Model**: **Google Antigravity** (using **Gemini Helium High** for generation, debugging, and live verification).
+- **Governance Note**: *Confirm this tool is on your organization's approved AI tools list before final submission; only synthetic sample data (`@example.com`, fictional names) was provided in prompts and generated assets.*
+
 ## 1. Selected Artifacts
 - **Apex Trigger & Test Class**:
   - `force-app/main/default/triggers/EnrollmentTrigger.trigger`
@@ -30,64 +34,52 @@
 
 ---
 
-## 3. Initial AI Output Excerpt (Before Review Refinements)
-Below is the representative initial draft generated for `EnrollmentTriggerHandler.cls` before human review refinements were applied:
+## 3. Actual Pre-Refinement AI Outputs & Before/After Diffs
+Every diff below is an **exact before/after change** captured from the real files generated and then refined during live deployment and testing in this session (not synthetic or representative placeholders):
 
+### A. `EnrollmentTriggerTest.cls` — Non-Reparentable Master-Detail Update Test (Actual Initial Output)
 ```apex
-// Initial draft excerpt (pre-review)
-Set<String> existingPairs = new Set<String>();
-for (Enrollment__c existing : [
-    SELECT Student__c, Batch__c
-    FROM Enrollment__c
-    WHERE Student__c IN :studentIds AND Batch__c IN :batchIds
-]) {
-    existingPairs.add(existing.Student__c + '-' + existing.Batch__c);
-}
-
-for (Enrollment__c rec : newList) {
-    String key = rec.Student__c + '-' + rec.Batch__c;
-    if (existingPairs.contains(key)) {
-        rec.addError('Duplicate enrollment.');
-        continue;
-    }
-    if (batch.Total_Enrolled__c + incoming + 1 > batch.Max_Capacity__c) {
-        rec.addError('Batch is full.');
-        continue;
-    }
-    incoming++;
-}
+        // Moving e3 into full smallBatch must be blocked.
+        e3.Batch__c = smallBatch.Id;
+        Database.SaveResult blockedMove = Database.update(e3, false);
+        Assert.isFalse(blockedMove.isSuccess(), 'Moving enrollment into a full batch must be blocked.');
 ```
+**Why changed**: Live Apex test run `707dM000029nMVa` failed with `System.SObjectException: Field is not writeable: Enrollment__c.Batch__c` because `Batch__c` has `reparentableMasterDetail = false`. Replaced with drop → refill → blocked reactivation (full batch + active duplicate).
 
-### Summary of Full Final Output
+### B. `Enrollment_Confirmation_Email.flow-meta.xml` — Missing Fault Path (Actual Initial Output)
+```xml
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
+```
+**Why changed**: Live Apex test run `707dM000029nhIs` failed on 4 tests with `CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients` (bulk email limits rolled back Enrollment DML). Added `<faultConnector>` routing to `Capture_Email_Fault` so enrollment saves stay resilient while `Confirmation_Sent__c` accurately remains `false` only if email fails. Later live verification with `sakshisood004@gmail.com` (`ENR-00008`) proved **`Confirmation_Sent__c = true`** when Email Deliverability is `All email`.
+
+### C. `scripts/soql/graphql_uiapi_query.graphql` — Picklist Filter Syntax (Actual Initial Output)
+```diff
+- where: { Status__c: { ne: { value: "Dropped" } } }
++ where: { Status__c: { ne: "Dropped" } }
+```
+**Why changed**: Live `POST /services/data/v62.0/graphql` rejected `ObjectValue` for a Picklist `ne` filter; plain string returned `totalCount: 7, errors: []`.
+
+### D. `part_b/sql/schema.sql` — Active-Only Uniqueness Parity
+```diff
+- UNIQUE (student_id, batch_id),
++ CREATE UNIQUE INDEX IF NOT EXISTS idx_enrollments_active_unique
++   ON enrollments (student_id, batch_id) WHERE status <> 'Dropped';
+```
+**Why changed**: Aligns SQLite uniqueness rules with Salesforce `EnrollmentTrigger` so dropped students can re-enroll in the same batch while active duplicates stay blocked.
+
+### Summary of Final Output
 1. **Triggers & Handlers (`with sharing`)**:
    - `EnrollmentTrigger` + `EnrollmentTriggerHandler`: zero SOQL/DML inside loops; bulk-fetches active existing enrollments & `Batch__c` capacities; tracks `seenPairs` and `incomingSeatsByBatch` for partial DML (`Database.insert(list, false)`).
    - `PaymentTrigger` + `PaymentTriggerHandler`: keeps `Enrollment__c.Amount_Paid__c` automatically synced with `SUM(Payment__c.Amount__c WHERE Status__c = 'Completed')` across insert/update/delete/undelete.
 2. **Unit Test Suites**:
-   - `EnrollmentTriggerTest.cls` (7 methods) + `PaymentTriggerTest.cls` (1 comprehensive lifecycle method) → **`8/8` methods (`10` incl. `@TestSetup`) passed, `95%` org-wide coverage**.
+   - `EnrollmentTriggerTest.cls` (7 methods) + `PaymentTriggerTest.cls` (1 comprehensive lifecycle method) → **`8/8` methods (`10` incl. 2 `@TestSetup`) passed, `95%` org-wide coverage**.
 3. **Query Scripts**:
    - Child-to-parent SOQL (`Enrollment__c` → `Student__r`, `Batch__r`, `Batch__r.Course__r`, `Batch__r.Trainer__r`).
    - Parent-to-child SOQL (`Batch__c` → `(SELECT ... FROM Enrollments__r)`).
    - Aggregate SOQL (`GROUP BY Batch__r.Course__r.Name HAVING COUNT(Id) > 0`).
    - Executable Anonymous Apex SOSL across `Student__c`, `Course__c`, and `Trainer__c`.
-   - GraphQL `uiapi` query over `Enrollment__c`.
-
-### Before vs. After Refinement Highlights
-```diff
-- WHERE Student__c IN :studentIds AND Batch__c IN :batchIds
-+ WHERE Student__c IN :studentIds
-+   AND Batch__c IN :batchIds
-+   AND Status__c != :STATUS_DROPPED
-+   AND Id NOT IN :currentRecordIds
-```
-```diff
-- where: { Status__c: { ne: { value: "Dropped" } } }
-+ where: { Status__c: { ne: "Dropped" } }
-```
-```diff
-- UNIQUE (student_id, batch_id)
-+ CREATE UNIQUE INDEX IF NOT EXISTS idx_enrollments_active_unique
-+   ON enrollments (student_id, batch_id) WHERE status <> 'Dropped';
-```
+   - GraphQL `uiapi` query + runnable `scripts/soql/graphql_payload.json`.
 
 ---
 
@@ -112,6 +104,6 @@ for (Enrollment__c rec : newList) {
 | **1. Plan** | Read `Mini_Project_Training_Institute.pdf`, scoped Part A (Salesforce) before Part B (Database & Python), and verified org alias (`skillbridge-org`) and Python/SQLite tooling before generating code. |
 | **2. Generate** | Produced clean SFDX metadata, Apex trigger/handler/tests, SQLite 3NF schema/seed/queries, and OOP Python modules using **synthetic data only** (`@example.com`, fictional names). |
 | **3. Review & Refine** | Reviewed every generated artifact for bulkification, `with sharing`, FLS isolation (fee fields hidden from Trainers), Flow fault handling, 3NF purity, ABC interface & encapsulation, and explicit SQLite connection closing. |
-| **4. Test** | Ran `EnrollmentTriggerTest` in `skillbridge-org` (**7/7 passed, 95% org-wide coverage**) and `part_b/tests/test_part_b.py` (**10/10 passed in 0.619s**). |
-| **5. Verify** | Executed all SOQL, SOSL, and GraphQL queries live against `skillbridge-org` (55 students imported via Bulk API); executed all 5 SQL queries + simulated rollback check (**0 orphaned rows**) against `part_b/data/skillbridge.db`. |
-| **6. Document** | Captured exact prompt, outputs, refinements, test results (`docs/test_cases_and_results.md`), demo script (`docs/demo_script.md`), and screenshot checklist (`docs/screenshots_checklist.md`). |
+| **4. Test** | Ran `EnrollmentTriggerTest` + `PaymentTriggerTest` in `skillbridge-org` (**`8/8` methods / `10` incl. 2 `@TestSetup`, `95%` org-wide coverage**) and `part_b/tests/test_part_b.py` (**`11/11` passed**). |
+| **5. Verify** | Verified all 5 SOQL/SOSL/GraphQL queries live, live `ENR-00008` Screen Flow + `Confirmation_Sent__c = true`, live queued 3-day `Enrollment_Payment_Reminder` in Time-Based Automations, Data Import Wizard (`students_50.csv`), all 3 active-only reports + Dynamic Dashboard (`₹192K / ₹117K / ₹75K`), and Part B SQL + rollback (`0` orphaned rows). |
+| **6. Document** | Captured exact prompt, real pre-refinement snippets/diffs, test results (`docs/test_cases_and_results.md`), demo script (`docs/demo_script.md`), and screenshot checklist (`docs/screenshots_checklist.md`). *(Confirm stage labels match your team's internal ADLC template if required.)* |

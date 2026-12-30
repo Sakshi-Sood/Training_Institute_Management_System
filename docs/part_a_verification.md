@@ -3,7 +3,7 @@
 - **Target Org**: `skillbridge-org` (`sakshisood004@playful-raccoon-om3wsw.com`, Org Id: `00DdM00001CxqXvUAJ`, Status: `Connected`)
 - **API Version**: Project metadata & GraphQL endpoint `62.0` (Org runtime API `68.0`)
 - **Last Live Verification**: `2026-12-30` (read-only CLI/API audit + live `EnrollmentTriggerTest` run)
-- **Status**: **100% Complete.** Core metadata, assigned role hierarchy & FLS, all 3 active flows (Screen Flow on Home Page), `EnrollmentTrigger` + `PaymentTrigger` (`95%` coverage), 55-record import, active-only Summary/Matrix reports, live Joined Report (`00OdM00000WbNEXUA3`), Dynamic Dashboard (`₹174K / ₹117K / ₹57K`), Email Deliverability (`All email`), and all **15 / 15** screenshots verified live.
+- **Status**: **100% Complete.** Core metadata, assigned role hierarchy & FLS, all 3 active flows (Screen Flow on Home Page, live `Confirmation_Sent__c = true`, 8 queued 3-day reminders in Time-Based Automations), `EnrollmentTrigger` + `PaymentTrigger` (`95%` coverage), Data Import Wizard `Upsert` (`55/0`, zero duplicates), active-only Summary/Matrix/Joined reports, Dynamic Dashboard (`₹192K / ₹117K / ₹75K`), Email Deliverability (`All email`), and all **17 / 17** screenshots verified live.
 
 ---
 
@@ -91,22 +91,19 @@
 ---
 
 ## 5. UI Verification Status (All Completed)
-1. **Joined Report Created & Verified in Report Builder**:
-   - **Name**: `Enrollment & Batch Capacity (Joined)`
-   - **API / Unique Name**: `Enrollment_Payment_Joined`
-   - **Folder**: `SkillBridge Reports` | **Format**: `MultiBlock` | **Record ID**: `00OdM00000WbNEXUA3`
-   - Grouped across both blocks by `Batch: Batch Name` (`4` batches, Block 1 `8` enrollments: Total Fee `₹2,06,000.00` / Balance Due `₹89,000.00`, Block 2 `4` batches: Max Capacity `80` / Total Enrolled `7` / Available Seats `73`).
-   - All 3 reports (`Summary`, `Matrix`, `Joined`) confirmed live in `SkillBridge Reports` via SOQL.
-2. **Email Deliverability Confirmed**:
-   - Checked **Setup → Email → Deliverability** → Access level confirmed as **`All email`**.
-3. **All 4 Browser UI Screenshots Captured** (`14 / 14` total complete — see [`docs/screenshots_checklist.md`](screenshots_checklist.md)):
-   - [`01_sf_data_model_schema.png`](screenshots/01_sf_data_model_schema.png) — Schema Builder (6 custom objects + relationships)
-   - [`03_sf_batch_online_vs_classroom.png`](screenshots/03_sf_batch_online_vs_classroom.png) — Side-by-side Online vs Classroom Batch layouts
-   - [`04_sf_validation_rules.png`](screenshots/04_sf_validation_rules.png) — Live `End_Date_After_Start_Date` validation error
-   - [`08_sf_reports_and_dashboard.png`](screenshots/08_sf_reports_and_dashboard.png) — Summary, Matrix, Joined report, and Dynamic Dashboard (`Viewing as Sakshi Sood`)
-4. **Dynamic Dashboard Verified**:
-   - Confirmed **`Viewing as Sakshi Sood`** (`LoggedInUser` Dynamic Dashboard), live KPIs `₹206K` Billed / `₹117K` Collected / `₹89K` Pending.
-5. **Optional — Add Screen Flow to Lightning Home / App Page**:
-   - Edit the **SkillBridge Academy** Home Page in Lightning App Builder → drag the **Flow** component → select **`Register and Enroll Student`** → Save & Activate.
-6. **Data Import Wizard Note (Alternative to CLI Bulk Import)**:
-   - Data is already loaded (`55` records via `sf data import bulk`). If demonstrating Data Import Wizard in a UI walkthrough: **Setup → Data Import Wizard → Launch Wizard → Custom Objects → Students → Add new records → match by Email → upload `data/students_50.csv`**.
+1. **Joined Report Filtered & Verified in Report Builder**:
+   - **Name**: `Enrollment & Batch Capacity (Joined)` (`Enrollment_Payment_Joined`, `MultiBlock`, ID `00OdM00000WbNEXUA3`, Folder `SkillBridge Reports`).
+   - Added Block 1 filter **`Status != Dropped`** (excludes `ENR-00007`).
+   - All 3 reports (`Summary`, `Matrix`, `Joined`) & Dynamic Dashboard match identically across **`8` active enrollments**: **`₹1,92,000.00` Billed / `₹1,17,000.00` Collected / `₹75,000.00` Pending** (original 7 active `₹1,74,000 / ₹1,17,000 / ₹57,000` + live Screen Flow test `ENR-00008` `₹18,000 / ₹0 / ₹18,000`).
+2. **Email Deliverability & Live Flow Proofs**:
+   - **Setup → Email → Deliverability**: confirmed **`All email`**.
+   - **Screen Flow (`Register_And_Enroll_Student`) & Confirmation Email (`Enrollment_Confirmation_Email`)**: submitted live test **`Sakshi Email Verify`** (`sakshisood004@gmail.com`, `Due_Date__c = 2027-01-05`) on `SkillBridge Academy` Home Page → created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) and verified **`Confirmation_Sent__c = true`** (proving email dispatch succeeded without hitting the fault path). *(Check `sakshisood004@gmail.com` inbox for message arrival confirmation.)*
+   - **Scheduled 3-Day Payment Reminder (`Enrollment_Payment_Reminder`)**: verified live in **Setup → Environments → Monitoring → Time-Based Automations** — all **`8`** active enrollments (`ENR-00000`–`ENR-00006` + `ENR-00008`, excluding Dropped `ENR-00007`) have queued `Flow Scheduled Path` jobs (`ENR-00008` scheduled **`02/01/2027, 12:00 am`**, exactly 3 days before `Due_Date__c`).
+   - *Note*: Historical seeded enrollments `ENR-00000`–`ENR-00007` still show `Confirmation_Sent__c = false` because they used fictional `@example.com` addresses seeded prior to the live inbox test.
+3. **Data Import Wizard Executed (Zero Duplicates)**:
+   - Re-ran `data/students_50.csv` via **Setup → Data Import Wizard** (`Custom objects → Students → Add new and update existing records → Match by Email (Email__c)`).
+   - **Job ID**: **`750dM00001C7x2QQAR`** (Batch `751dM00000yeQit`) — **`Completed` (`100%`), `55` processed, `0` failed**, `8/8` fields mapped. Total `Student__c` in org = **`56`** (`55` CSV + `1` live test `Sakshi Email Verify`, zero duplicates).
+4. **All 17 / 17 Screenshots Captured** (see [`docs/screenshots_checklist.md`](screenshots_checklist.md)):
+   - [`01_sf_data_model_schema.png`](screenshots/01_sf_data_model_schema.png), [`03_sf_batch_online_vs_classroom.png`](screenshots/03_sf_batch_online_vs_classroom.png), [`04_sf_validation_rules.png`](screenshots/04_sf_validation_rules.png), [`08_sf_reports_and_dashboard.png`](screenshots/08_sf_reports_and_dashboard.png) (`₹192K / ₹117K / ₹75K` across all 4 panels), [`15_sf_home_screen_flow.png`](screenshots/15_sf_home_screen_flow.png) (embedded on Home Page — completed), [`16_sf_data_import_wizard.png`](screenshots/16_sf_data_import_wizard.png) (Wizard `55/0`), [`17_sf_flows_live_proof.png`](screenshots/17_sf_flows_live_proof.png) (Screen Flow confirmation + 8 queued 3-day reminders).
+5. **Dynamic Dashboard Verified**:
+   - Confirmed **`Viewing as Sakshi Sood`** (`LoggedInUser` Dynamic Dashboard), live KPIs **`₹192K` Billed / `₹117K` Collected / `₹75K` Pending**.

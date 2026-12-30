@@ -27,7 +27,11 @@
 | SF-18 | Email Deliverability | Setup → Email → Deliverability | Access level = `All email` | Confirmed **`All email`** | **PASS** |
 | SF-19 | `PaymentTrigger` sync | `PaymentTriggerTest.testInsertUpdateDeleteUndeleteSync` | `Amount_Paid__c` synced on insert/update/delete/undelete | `8k → 13k → 5k → 13k` (`100%` trigger / `95%` handler) | **PASS** |
 | SF-20 | Role Hierarchy & PSG/PS Assignments | Live `User` & `PermissionSetAssignment` SOQL | Admin, Counselor, Trainer assigned | `SkillBridge_Admin`, `SkillBridge_Counselor`+PSG, `SkillBridge_Trainer`+PS | **PASS** |
-| SF-21 | Home Page Screen Flow | `SkillBridge_Academy_Home` FlexiPage UI check | `Register_And_Enroll_Student` embedded on Home | Live with all 8 fields & 4 open batches | **PASS** |
+| SF-21 | Home Page Screen Flow (end-to-end) | Live form submit (`Sakshi Email Verify`, `sakshisood004@gmail.com`) | Creates `Student__c` + `Enrollment__c` | Created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) | **PASS** |
+| SF-22 | Confirmation Email Flow | Live SOQL check on `ENR-00008` after Screen Flow | `Confirmation_Sent__c = true` (no fault hit) | **`Confirmation_Sent__c = true`** *(confirm inbox arrival)* | **PASS** |
+| SF-23 | Scheduled 3-Day Payment Reminder Flow | Setup → Monitoring → Time-Based Automations | Queued `-3 Days` before `Due_Date__c` | **`8`** queued `Flow Scheduled Path` jobs (`ENR-00008` → `02/01/2027, 12:00 am`) | **PASS** |
+| SF-24 | Data Import Wizard (`Upsert` by `Email__c`) | Setup → Data Import Wizard (`students_50.csv`) | `55` processed, `0` failed, `0` duplicates | Job **`750dM00001C7x2QQAR`**: `55/0` `Completed`; `56` total (`55` + `1` test) | **PASS** |
+| SF-25 | Joined Report active-only filter | Report Builder (`Status != Dropped`) | Matches Summary/Matrix/Dashboard (`₹1,92,000 / ₹75,000`) | Block 1: `8` rows, `₹1,92,000 / ₹75,000` (excl. `ENR-00007`) | **PASS** |
 
 ---
 

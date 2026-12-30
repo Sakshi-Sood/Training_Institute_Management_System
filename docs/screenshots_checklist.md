@@ -3,10 +3,10 @@
 Directory: `docs/screenshots/`
 
 ## Summary Status
-- **Live Browser UI Captures (Part A — `skillbridge-org`)**: **5 / 5** (`01`, `03`, `04`, `08`, `15`)
+- **Live Browser UI Captures (Part A — `skillbridge-org`)**: **7 / 7** (`01`, `03`, `04`, `08`, `15`, `16`, `17`)
 - **CLI/API-Verified Terminal Captures (Part A — Live `skillbridge-org`)**: **5 / 5** (`02`, `05`, `06`, `07`, `09`)
 - **Automatically Captured (Part B — Terminal/Diagram PNGs)**: **5 / 5** (`10`–`14`)
-- **Overall Captured**: **15 / 15 Complete**
+- **Overall Captured**: **17 / 17 Complete**
 
 ---
 
@@ -21,9 +21,11 @@ Directory: `docs/screenshots/`
 | 5 | [`05_sf_security_fls_trainer.png`](screenshots/05_sf_security_fls_trainer.png) | `[x] Captured (CLI/API)` | Live Role Hierarchy user assignments (`Admin`, `Counselor`+PSG, `Trainer`+PS) and FLS audit proving fee fields & `Payment__c` are hidden from Trainers. |
 | 6 | [`06_sf_flows_active.png`](screenshots/06_sf_flows_active.png) | `[x] Captured (CLI/API)` | Live `FlowDefinitionView` proving all 3 Flows Active + live IDs for all 3 Reports (incl. `Enrollment_Payment_Joined`: `00OdM00000WbNEXUA3`), Dynamic Dashboard, and Home Page override. |
 | 7 | [`07_sf_trigger_block_full_duplicate.png`](screenshots/07_sf_trigger_block_full_duplicate.png) | `[x] Captured (CLI/API)` | Live Apex test run `707dM000029qZ2R`: `EnrollmentTriggerTest` + `PaymentTriggerTest` (`8/8` methods / `10` incl. `@TestSetup` passed, `100%` triggers, `95%` handlers, **`95%` org-wide**). |
-| 8 | [`08_sf_reports_and_dashboard.png`](screenshots/08_sf_reports_and_dashboard.png) | `[x] Captured (UI)` | Unclipped 2×2 grid: **Summary** (`7` active, `₹1,74,000 / ₹1,17,000 / ₹57,000`), **Matrix** (`Enrolled` & `Completed`), **Joined** (**Block 1 + Block 2 side-by-side**), and **Dynamic Dashboard** (`Viewing as Sakshi Sood`, `₹174K / ₹117K / ₹57K`). |
+| 8 | [`08_sf_reports_and_dashboard.png`](screenshots/08_sf_reports_and_dashboard.png) | `[x] Captured (UI)` | Unclipped 2×2 grid — **all 4 panels match identically** (`8` active enrollments, Dropped excluded): **Summary**, **Matrix**, **Joined** (**Block 1 + Block 2 side-by-side**), and **Dynamic Dashboard** (`Viewing as Sakshi Sood`, **`₹192K / ₹117K / ₹75K`**). |
 | 9 | [`09_sf_queries_verified.png`](screenshots/09_sf_queries_verified.png) | `[x] Captured (CLI/API)` | Live terminal outputs for all 5 scripts: Child-to-Parent SOQL, Parent-to-Child SOQL, Aggregate SOQL, SOSL, and GraphQL UI API. |
 | 15 | [`15_sf_home_screen_flow.png`](screenshots/15_sf_home_screen_flow.png) | `[x] Captured (UI)` | **`SkillBridge Academy` Home Page** showing the **`Register and Enroll Student` Screen Flow** embedded directly on the app home screen. |
+| 16 | [`16_sf_data_import_wizard.png`](screenshots/16_sf_data_import_wizard.png) | `[x] Captured (UI)` | **Data Import Wizard** completed Bulk Data Load Job **`750dM00001C7x2QQAR`** (`Upsert` by `Email__c`, `55` processed, `0` failed, zero duplicates). |
+| 17 | [`17_sf_flows_live_proof.png`](screenshots/17_sf_flows_live_proof.png) | `[x] Captured (UI)` | Side-by-side live Flow proof: **Screen Flow confirmation (`ENR-00008`, `Confirmation_Sent__c = true`)** + **Time-Based Automations queue** (`8` queued `Enrollment_Payment_Reminder` 3-day scheduled jobs). |
 
 ---
 
