@@ -43,7 +43,7 @@ Training_Institute_Management_System/
     ├── test_cases_and_results.md # Combined Part A + Part B test matrix
     ├── demo_script.md          # 3–5 minute live demo walkthrough
     ├── screenshots_checklist.md# Checklist of all 14 visual captures
-    ├── screenshots/            # Captures 10–14 generated; 01–09 manual UI
+    ├── screenshots/            # All 14 captures complete (01,03,04,08 browser UI; 02,05-07,09 CLI/API; 10-14 Part B)
     └── templates/              # Joined report reference XML
 ```
 
@@ -76,7 +76,7 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Part A — Salesforce Quick Reference (`skillbridge-org`)
-- **Apex Test Run (`707dM000029nOtl`)**: `7/7` passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, Org-Wide `95%`.
+- **Apex Test Run (`707dM000029oX20`)**: `7/7` passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, Org-Wide `95%`.
 - **Bulk Student Import (`750dM00001C6tC7QAJ`)**: `55/55` records imported from `data/students_50.csv`.
 - **Live Query Verification**:
   ```powershell

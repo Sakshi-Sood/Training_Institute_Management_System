@@ -2,7 +2,7 @@
 
 ## Part A: Salesforce (`skillbridge-org`)
 - **Org**: `sakshisood004@playful-raccoon-om3wsw.com` (Org Id: `00DdM00001CxqXvUAJ`)
-- **Apex Test Run ID**: `707dM000029nOtl` — **`7 / 7` Passed (`100%`)**, `0` Failed, Execution Time: `1601 ms`
+- **Apex Test Run ID**: `707dM000029oX20` — **`7 / 7` Passed (`100%`)**, `0` Failed, Execution Time: `3295 ms` (`Setup: 413 ms`, `Exec: 2882 ms`)
 - **Code Coverage**: `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** | **Org-Wide**: **`95%`**
 
 | ID | Test Scenario | Verification Method | Expected Result | Actual Result | Status |
@@ -23,7 +23,8 @@
 | SF-14 | SOSL multi-object search | `scripts/apex/sosl_search.apex` | Searches Students, Courses, Trainers for `"Cloud"` | Matched `AWS Cloud Architect Essentials` | **PASS** |
 | SF-15 | GraphQL UI API query | `POST /services/data/v62.0/graphql` | Returns `Enrollment__c` nodes with parent fields | `totalCount: 7`, `errors: []` | **PASS** |
 | SF-16 | Reports & Dynamic Dashboard | `Report` / `Dashboard` SOQL check | Summary, Matrix deployed; Dashboard `Type = LoggedInUser` | Verified in org | **PASS** |
-| SF-17 | Joined Report (`MultiBlock`) | Manual UI step (Metadata API returned `Report is Obsolete`) | Create via Report Builder from `docs/templates/` | Documented in `part_a_verification.md` | **MANUAL** |
+| SF-17 | Joined Report (`MultiBlock`) | Created via Report Builder & verified via SOQL | Saved in `SkillBridge Reports` | `Enrollment_Payment_Joined` (`00OdM00000WbNEXUA3`, `MultiBlock`) live | **PASS** |
+| SF-18 | Email Deliverability | Setup → Email → Deliverability | Access level = `All email` | Confirmed **`All email`** | **PASS** |
 
 ---
 

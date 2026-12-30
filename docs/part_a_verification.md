@@ -89,26 +89,22 @@
 
 ---
 
-## 5. Manual UI Steps (Only Items Requiring Clicks)
-1. **Create the Joined Report in Report Builder** (confirmed via live SOQL `Report` query — only Summary & Matrix exist in `SkillBridge Reports`; Metadata API returned `Report is Obsolete` for `MultiBlock` across custom junction objects; template kept at `docs/templates/Enrollment_Payment_Joined.report-meta.xml`):
-   - Open **App Launcher → SkillBridge Academy → Reports → New Report**.
-   - Select **Batches with Enrollments and Students** (`CustomEntityCustomEntity$Batch__c$Enrollment__c@Enrollment__c.Student__c`).
-   - Click the dropdown next to **Report** (top-left) → change type to **Joined Report** → click **Apply**.
-   - Click **Add Block** → choose **Batches** (`CustomEntity$Batch__c`) → click **Add Block**.
-   - Group across both blocks by the common field **Batch: Batch Name**.
-   - Block 1 columns: `Enrollment Number`, `Student Name`, `Status`, `Total Fee` (Sum), `Balance Due` (Sum).
-   - Block 2 columns: `Delivery Mode`, `Max Capacity` (Sum), `Total Enrolled` (Sum), `Available Seats` (Sum).
-   - Save in folder **SkillBridge Reports** as **`Enrollment & Batch Capacity (Joined)`**.
-2. **Capture the 4 Pending Browser-Only UI Screenshots** (listed in [`docs/screenshots_checklist.md`](screenshots_checklist.md)):
-   - `01_sf_data_model_schema.png` (Schema Builder)
-   - `03_sf_batch_online_vs_classroom.png` (Online vs Classroom Batch layouts)
-   - `04_sf_validation_rules.png` (Validation rule error toast)
-   - `08_sf_reports_and_dashboard.png` (Reports folder incl. Joined + Executive Dynamic Dashboard)
-3. **Confirm Email Deliverability for Live Confirmation/Reminder Emails**:
-   - **Setup → Email → Deliverability → Access level: All email** (fresh Developer Edition orgs default to limited/system-only email, which our Flow fault paths handle gracefully without rolling back enrollments).
-4. **Optional — Confirm Dynamic Dashboard Viewer Toggle**:
-   - Open **Dashboards → SkillBridge Dashboards → SkillBridge Executive Dashboard → Edit → ⚙️ Properties**.
-   - Verify **View Dashboard As** is set to **The dashboard viewer** (`LoggedInUser` confirmed live via SOQL `Dashboard.Type`).
+## 5. UI Verification Status (All Completed)
+1. **Joined Report Created & Verified in Report Builder**:
+   - **Name**: `Enrollment & Batch Capacity (Joined)`
+   - **API / Unique Name**: `Enrollment_Payment_Joined`
+   - **Folder**: `SkillBridge Reports` | **Format**: `MultiBlock` | **Record ID**: `00OdM00000WbNEXUA3`
+   - Grouped across both blocks by `Batch: Batch Name` (`4` batches, Block 1 `8` enrollments: Total Fee `₹2,06,000.00` / Balance Due `₹89,000.00`, Block 2 `4` batches: Max Capacity `80` / Total Enrolled `7` / Available Seats `73`).
+   - All 3 reports (`Summary`, `Matrix`, `Joined`) confirmed live in `SkillBridge Reports` via SOQL.
+2. **Email Deliverability Confirmed**:
+   - Checked **Setup → Email → Deliverability** → Access level confirmed as **`All email`**.
+3. **All 4 Browser UI Screenshots Captured** (`14 / 14` total complete — see [`docs/screenshots_checklist.md`](screenshots_checklist.md)):
+   - [`01_sf_data_model_schema.png`](screenshots/01_sf_data_model_schema.png) — Schema Builder (6 custom objects + relationships)
+   - [`03_sf_batch_online_vs_classroom.png`](screenshots/03_sf_batch_online_vs_classroom.png) — Side-by-side Online vs Classroom Batch layouts
+   - [`04_sf_validation_rules.png`](screenshots/04_sf_validation_rules.png) — Live `End_Date_After_Start_Date` validation error
+   - [`08_sf_reports_and_dashboard.png`](screenshots/08_sf_reports_and_dashboard.png) — Summary, Matrix, Joined report, and Dynamic Dashboard (`Viewing as Sakshi Sood`)
+4. **Dynamic Dashboard Verified**:
+   - Confirmed **`Viewing as Sakshi Sood`** (`LoggedInUser` Dynamic Dashboard), live KPIs `₹206K` Billed / `₹117K` Collected / `₹89K` Pending.
 5. **Optional — Add Screen Flow to Lightning Home / App Page**:
    - Edit the **SkillBridge Academy** Home Page in Lightning App Builder → drag the **Flow** component → select **`Register and Enroll Student`** → Save & Activate.
 6. **Data Import Wizard Note (Alternative to CLI Bulk Import)**:
