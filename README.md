@@ -40,13 +40,13 @@ Training_Institute_Management_System/
 │   ├── sql/                    # schema.sql, seed.sql, queries.sql
 │   └── tests/test_part_b.py    # 11 automated unit & integration tests
 └── docs/
+    ├── SkillBridge_Final_Report.pdf # Consolidated report
     ├── part_a_verification.md  # Org deploy, tests, data load, manual UI steps
     ├── part_c_ai_adlc.md       # Prompt, output summary, refinements & ADLC map
     ├── test_cases_and_results.md # Combined Part A + Part B test matrix
     ├── demo/                   # Demo video (voiceover + burned-in subtitles) and .srt
-    ├── demo_script.md          # 3–5 minute live demo walkthrough
-    ├── screenshots_checklist.md# Checklist of all 17 visual captures
-    ├── screenshots/            # All 17 captures complete (01,03,04,08,15-17 UI; 02,05-07,09 CLI/API; 10-14 Part B)
+    ├── screenshots_checklist.md# Index of all 29 screenshots
+    ├── screenshots/            # 29 captures (UI, command output, ER diagram)
     └── templates/              # Joined report reference XML
 ```
 
@@ -79,7 +79,7 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Part A — Salesforce Quick Reference (`skillbridge-org`)
-- **Apex Test Run (`707dM000029r87L`)**: `10/10` methods (`12` incl. 2 `@TestSetup`) passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, `PaymentTrigger` `100%`, `PaymentTriggerHandler` `95%`, Org-Wide `95%`.
+- **Apex Test Run (`707dM000029sRA6`)**: `10/10` methods (`12` incl. 2 `@TestSetup`) passed (`100%`), `EnrollmentTrigger` `100%`, `EnrollmentTriggerHandler` `95%`, `PaymentTrigger` `100%`, `PaymentTriggerHandler` `95%`, Org-Wide `95%`.
 - **Bulk Student Import (`750dM00001C6tC7QAJ`)**: `55/55` records imported from `data/students_50.csv`.
 - **Note on Part B CLI CRUD**: Interactive CRUD covers `Student` and `Trainer` (demonstrating the `Person` subclass hierarchy); `Enrollment + Payment` is handled via the atomic transaction option, while `Courses` and `Batches` are read-only reference records in the CLI.
 - **Live Query Verification**:
@@ -93,12 +93,11 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Documentation Links
-- **[Consolidated Final Report PDF (23 sharp full-width figures)](docs/SkillBridge_Final_Report.pdf)**
+- **[Final Report PDF](docs/SkillBridge_Final_Report.pdf)**
 - [Demo Video (about 5 minutes)](docs/demo/SkillBridge_Demo.mp4) · [Subtitles](docs/demo/SkillBridge_Demo.srt)
 - [Part A Verification & Manual UI Steps](docs/part_a_verification.md)
 - [Part B ER Diagram & 3NF Normalization](part_b/docs/er_diagram.md)
 - [Part B SQL Verification Outputs](part_b/docs/sql_verification.md)
 - [Part C AI-Assisted Development (ADLC)](docs/part_c_ai_adlc.md)
 - [Combined Test Cases & Results](docs/test_cases_and_results.md)
-- [3–5 Minute Demo Script](docs/demo_script.md)
-- [Screenshots Checklist (17 Captures)](docs/screenshots_checklist.md)
+- [Screenshot Index (29 captures)](docs/screenshots_checklist.md)

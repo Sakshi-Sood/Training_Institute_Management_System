@@ -2,10 +2,8 @@
 
 ## Part A: Salesforce (`skillbridge-org`)
 - **Org**: `sakshisood004@playful-raccoon-om3wsw.com` (Org Id: `00DdM00001CxqXvUAJ`)
-- **Apex Test Run ID**: `707dM000029r87L` — **`10 / 10` methods (`12` incl. 2 `@TestSetup`) Passed (`100%`)**, `0` Failed
+- **Apex Test Run ID**: `707dM000029sRA6` — **`10 / 10` methods (`12` incl. 2 `@TestSetup`) Passed (`100%`)**, `0` Failed
 - **Code Coverage**: `EnrollmentTrigger`: **`100%`** | `EnrollmentTriggerHandler`: **`95%`** | `PaymentTrigger`: **`100%`** | `PaymentTriggerHandler`: **`95%`** | **Org-Wide**: **`95%`**
-
-> SF-11 to SF-15 row counts were recorded before the SF-21 live test added `ENR-00008`.
 
 | ID | Test Scenario | Verification Method | Expected Result | Actual Result | Status |
 | --- | --- | --- | --- | --- | --- |
@@ -19,18 +17,18 @@
 | SF-08 | Bulk CSV Student import (`students_50.csv`) | `sf data import bulk --line-ending LF` (`750dM00001C6tC7QAJ`) | ≥ 50 records loaded, 0 failed | **55 / 55** loaded (`0` failed) | **PASS** |
 | SF-09 | Flows Active status | `FlowDefinitionView` SOQL check | All 3 Flows `IsActive = true` | All 3 active | **PASS** |
 | SF-10 | Permission Set Group status | `PermissionSetGroup` SOQL check | `SkillBridge_Counselor_Group` = `Updated` | `Updated` | **PASS** |
-| SF-11 | Child-to-parent SOQL | `scripts/soql/relationship_queries.soql` | Returns Student, Batch, Course, Trainer fields | 7 rows returned | **PASS** |
+| SF-11 | Child-to-parent SOQL | `scripts/soql/relationship_queries.soql` | Returns Student, Batch, Course, Trainer fields | 8 rows returned | **PASS** |
 | SF-12 | Parent-to-child SOQL | `scripts/soql/parent_to_child_query.soql` | Returns Batches with nested `Enrollments__r` | 4 batches returned | **PASS** |
 | SF-13 | Aggregate SOQL | `scripts/soql/aggregate_query.soql` | Revenue & count grouped by Course | 4 course rows returned | **PASS** |
 | SF-14 | SOSL multi-object search | `scripts/apex/sosl_search.apex` | Searches Students, Courses, Trainers for `"Cloud"` | Matched `AWS Cloud Architect Essentials` | **PASS** |
-| SF-15 | GraphQL UI API query | `POST /services/data/v62.0/graphql` | Returns `Enrollment__c` nodes with parent fields | `totalCount: 7`, `errors: []` | **PASS** |
+| SF-15 | GraphQL UI API query | `POST /services/data/v62.0/graphql` | Returns `Enrollment__c` nodes with parent fields | `totalCount: 8`, `errors: []` | **PASS** |
 | SF-16 | Reports & Dynamic Dashboard | `Report` / `Dashboard` SOQL check | Summary, Matrix deployed; Dashboard `Type = LoggedInUser` | Verified in org | **PASS** |
 | SF-17 | Joined Report (`MultiBlock`) | Created via Report Builder & verified via SOQL | Saved in `SkillBridge Reports` | `Enrollment_Payment_Joined` (`00OdM00000WbNEXUA3`, `MultiBlock`) live | **PASS** |
 | SF-18 | Email Deliverability | Setup → Email → Deliverability | Access level = `All email` | Confirmed **`All email`** | **PASS** |
 | SF-19 | `PaymentTrigger` sync | `PaymentTriggerTest.testInsertUpdateDeleteUndeleteSync` | `Amount_Paid__c` synced on insert/update/delete/undelete | `8k → 13k → 5k → 13k` (`100%` trigger / `95%` handler) | **PASS** |
 | SF-20 | Role Hierarchy & PSG/PS Assignments | Live `User` & `PermissionSetAssignment` SOQL | Admin, Counselor, Trainer assigned | `SkillBridge_Admin`, `SkillBridge_Counselor`+PSG, `SkillBridge_Trainer`+PS | **PASS** |
 | SF-21 | Home Page Screen Flow (end-to-end) | Live form submit (`Sakshi Email Verify`, a test inbox) | Creates `Student__c` + `Enrollment__c` | Created `a04dM000006snzZQAQ` / **`ENR-00008`** (`a02dM00000kzR5dQAE`) | **PASS** |
-| SF-22 | Confirmation Email Flow | Live SOQL check on `ENR-00008` after Screen Flow | `Confirmation_Sent__c = true` (no fault hit) | **`Confirmation_Sent__c = true`** *(confirm inbox arrival)* | **PASS** |
+| SF-22 | Confirmation Email Flow | Live SOQL check on `ENR-00008` after Screen Flow | `Confirmation_Sent__c = true` (no fault hit) | **`Confirmation_Sent__c = true`** (email received in the test inbox) | **PASS** |
 | SF-23 | Scheduled 3-Day Payment Reminder Flow | Setup → Monitoring → Time-Based Automations | Queued `-3 Days` before `Due_Date__c` | **`8`** queued `Flow Scheduled Path` jobs (`ENR-00008` → `02/01/2027, 12:00 am`) | **PASS** |
 | SF-24 | Data Import Wizard (`Upsert` by `Email__c`) | Setup → Data Import Wizard (`students_50.csv`) | `55` processed, `0` failed, `0` duplicates | Job **`750dM00001C7x2QQAR`**: `55/0` `Completed`; `56` total (`55` + `1` test) | **PASS** |
 | SF-25 | Joined Report active-only filter | Report Builder (`Status != Dropped`) | Matches Summary/Matrix/Dashboard (`₹1,92,000 / ₹75,000`) | Block 1: `8` rows, `₹1,92,000 / ₹75,000` (excl. `ENR-00007`) | **PASS** |
@@ -38,7 +36,8 @@
 | SF-27 | Trainer sees roster, no fee or payment access | `SecurityAccessTest.trainerSeesRosterWithoutFees` | Student and Enrollment visible; fee fields and `Payment__c` not accessible | Matched | **PASS** |
 | SF-28 | Record type layouts for Counselor/Trainer profile | `ProfileLayout` Tooling API query | Online and Classroom layouts assigned | Assigned | **PASS** |
 | SF-29 | Counselor has permission to run the screen flow | `PermissionSet` SOQL on `SkillBridge_Counselor_Group` | `PermissionsRunFlow = true` | `true` | **PASS** |
-| SF-30 | Screen flow as Counselor, full batch | Login As Counselor → enroll into a full batch | Error screen; no Student record left behind | Not yet run (manual) | **PENDING** |
+| SF-30 | Screen flow on a full batch rolls back the new student (run as Admin) | Home Page flow, batch capacity temporarily set to its enrolled count | Error screen; no Student record left behind | Error screen shown; 0 records created; capacity restored | **PASS** |
+| SF-31 | Same run while logged in as the Counselor | Login As Counselor | Error screen; no Student record left behind | Not run: Login As is disabled in the org. Counselor access is covered by SF-26 and SF-29 | **SKIPPED** |
 
 ---
 
