@@ -93,6 +93,7 @@ sqlite3 -header -column part_b/data/skillbridge.db ".read part_b/sql/queries.sql
 ---
 
 ## Documentation Links
+- **[Consolidated Final Report PDF (all 17 screenshots embedded)](docs/SkillBridge_Final_Report.pdf)**
 - [Demo Video (about 5 minutes)](docs/demo/SkillBridge_Demo.mp4) · [Subtitles](docs/demo/SkillBridge_Demo.srt)
 - [Part A Verification & Manual UI Steps](docs/part_a_verification.md)
 - [Part B ER Diagram & 3NF Normalization](part_b/docs/er_diagram.md)
