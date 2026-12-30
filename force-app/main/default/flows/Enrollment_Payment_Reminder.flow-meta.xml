@@ -1,0 +1,161 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Payment_Reminder</name>
+        <label>Send Payment Reminder Email</label>
+        <locationX>308</locationX>
+        <locationY>384</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <faultConnector>
+            <targetReference>Capture_Reminder_Fault</targetReference>
+        </faultConnector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.Student__r.Email__c</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>SkillBridge Academy - Upcoming Fee Payment Reminder</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>ReminderEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+    </actionCalls>
+    <apiVersion>62.0</apiVersion>
+    <assignments>
+        <name>Capture_Reminder_Fault</name>
+        <label>Capture Reminder Fault</label>
+        <locationX>572</locationX>
+        <locationY>492</locationY>
+        <assignmentItems>
+            <assignToReference>varReminderError</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.FaultMessage</elementReference>
+            </value>
+        </assignmentItems>
+    </assignments>
+    <decisions>
+        <name>Check_Balance_And_Email</name>
+        <label>Check Balance Due and Email</label>
+        <locationX>440</locationX>
+        <locationY>276</locationY>
+        <defaultConnectorLabel>Skip Reminder</defaultConnectorLabel>
+        <rules>
+            <name>Send_Reminder</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Balance_Due__c</leftValueReference>
+                <operator>GreaterThan</operator>
+                <rightValue>
+                    <numberValue>0.0</numberValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Status__c</leftValueReference>
+                <operator>NotEqualTo</operator>
+                <rightValue>
+                    <stringValue>Dropped</stringValue>
+                </rightValue>
+            </conditions>
+            <conditions>
+                <leftValueReference>$Record.Student__r.Email__c</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Payment_Reminder</targetReference>
+            </connector>
+            <label>Balance Due &gt; 0</label>
+        </rules>
+    </decisions>
+    <description>Scheduled path record-triggered flow that sends a fee payment reminder 3 days before Due_Date__c when balance remains unpaid.</description>
+    <interviewLabel>Enrollment Payment Reminder {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Enrollment Payment Reminder</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Due_Date__c</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status__c</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Dropped</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Total_Fee__c</field>
+            <operator>GreaterThan</operator>
+            <value>
+                <numberValue>0.0</numberValue>
+            </value>
+        </filters>
+        <object>Enrollment__c</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Payment_Reminder_3_Days_Before</name>
+            <connector>
+                <targetReference>Check_Balance_And_Email</targetReference>
+            </connector>
+            <label>Payment Reminder 3 Days Before Due Date</label>
+            <offsetNumber>-3</offsetNumber>
+            <offsetUnit>Days</offsetUnit>
+            <recordField>Due_Date__c</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>ReminderEmailBody</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>Hello {!$Record.Student__r.Name},
+
+This is a friendly reminder that your fee payment for SkillBridge Academy is due in 3 days.
+
+Enrollment Number: {!$Record.Name}
+Course: {!$Record.Course_Name__c}
+Batch: {!$Record.Batch__r.Name}
+Balance Due: {!$Record.Balance_Due__c}
+Due Date: {!$Record.Due_Date__c}
+
+Please complete your payment before the due date to avoid any interruption.
+
+Thank you,
+SkillBridge Academy Accounts Team</text>
+    </textTemplates>
+    <variables>
+        <name>varReminderError</name>
+        <dataType>String</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+</Flow>

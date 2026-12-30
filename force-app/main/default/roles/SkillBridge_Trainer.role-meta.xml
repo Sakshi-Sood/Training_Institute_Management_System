@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Role xmlns="http://soap.sforce.com/2006/04/metadata">
+    <caseAccessLevel>Edit</caseAccessLevel>
+    <contactAccessLevel>Edit</contactAccessLevel>
+    <description>Trainer viewing assigned batches and student rosters without fee access.</description>
+    <mayForecastManagerShare>false</mayForecastManagerShare>
+    <name>SkillBridge Trainer</name>
+    <opportunityAccessLevel>Edit</opportunityAccessLevel>
+    <parentRole>SkillBridge_Counselor</parentRole>
+</Role>

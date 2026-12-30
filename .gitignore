@@ -1,0 +1,14 @@
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+coverage/
+test-results/
+node_modules/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+Thumbs.db
+*.log

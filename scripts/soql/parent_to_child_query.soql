@@ -1,0 +1,26 @@
+SELECT
+    Id,
+    Name,
+    Delivery_Mode__c,
+    Start_Date__c,
+    End_Date__c,
+    Batch_Duration__c,
+    Max_Capacity__c,
+    Total_Enrolled__c,
+    Available_Seats__c,
+    Course__r.Name,
+    (
+        SELECT
+            Id,
+            Name,
+            Student__r.Name,
+            Status__c,
+            Total_Fee__c,
+            Amount_Paid__c,
+            Balance_Due__c
+        FROM Enrollments__r
+        WHERE Status__c != 'Dropped'
+        ORDER BY Enrollment_Date__c ASC
+    )
+FROM Batch__c
+ORDER BY Start_Date__c ASC

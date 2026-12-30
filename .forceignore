@@ -1,0 +1,10 @@
+package.xml
+
+**/.eslintrc.json
+**/__tests__/**
+**/*.js-meta.xml
+*.md
+data/
+docs/
+scripts/
+Mini_Project_Training_Institute.pdf

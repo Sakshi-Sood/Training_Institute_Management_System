@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Classroom</fullName>
+    <active>true</active>
+    <description>In-person batch delivered at a physical campus room.</description>
+    <label>Classroom</label>
+    <picklistValues>
+        <picklist>Delivery_Mode__c</picklist>
+        <values>
+            <fullName>Online</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Classroom</fullName>
+            <default>true</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Platform__c</picklist>
+        <values>
+            <fullName>Zoom</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Google Meet</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Microsoft Teams</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Webex</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+    <picklistValues>
+        <picklist>Status__c</picklist>
+        <values>
+            <fullName>Planned</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Open</fullName>
+            <default>true</default>
+        </values>
+        <values>
+            <fullName>In Progress</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Completed</fullName>
+            <default>false</default>
+        </values>
+        <values>
+            <fullName>Cancelled</fullName>
+            <default>false</default>
+        </values>
+    </picklistValues>
+</RecordType>

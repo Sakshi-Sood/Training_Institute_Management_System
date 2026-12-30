@@ -1,0 +1,11 @@
+SELECT
+    Batch__r.Course__r.Name courseName,
+    COUNT(Id) totalEnrollments,
+    SUM(Total_Fee__c) totalBilledFee,
+    SUM(Amount_Paid__c) totalCollected,
+    SUM(Balance_Due__c) totalPendingBalance
+FROM Enrollment__c
+WHERE Status__c != 'Dropped'
+GROUP BY Batch__r.Course__r.Name
+HAVING COUNT(Id) > 0
+ORDER BY SUM(Total_Fee__c) DESC

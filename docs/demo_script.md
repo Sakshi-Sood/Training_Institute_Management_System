@@ -1,0 +1,44 @@
+# SkillBridge Academy — 3–5 Minute Demo Script
+
+## Minute 0:00 – 0:30 | Scenario Intro
+- Open `README.md` briefly.
+- Explain the business problem: spreadsheet tracking caused duplicate enrollments, overbooked batches, and missed fee follow-ups.
+- Outline the solution: **Part A (Salesforce App)**, **Part B (3NF SQLite + Python OOP CLI)**, **Part C (AI-Assisted ADLC)**.
+
+## Minute 0:30 – 2:30 | Part A: Salesforce Demo (`skillbridge-org`)
+1. **App & Data Model** (`SkillBridge Academy`):
+   - Open **Students** tab → show **55** synthetic records loaded via Bulk API (`data/students_50.csv`).
+   - Show **Schema Builder** briefly (6 custom objects, `Enrollment__c` Master-Detail junction, Lookup to `Course__c` / `Trainer__c` / `Enrollment__c`, Roll-Up `Total_Enrolled__c`).
+2. **Record Types & Layouts**:
+   - Open **`SF-ADM-Q1-Online`** (Online Delivery Details: Platform, Meeting URL, Recording Enabled).
+   - Open **`SF-PD1-Q1-Classroom`** (Classroom Facility Details: Campus Location, Room Number, Seating Capacity).
+3. **Validation Rules & Apex Trigger**:
+   - Attempt saving a `Batch__c` with `End_Date__c <= Start_Date__c` → blocked by validation rule.
+   - Attempt marking an `Enrollment__c` as `Dropped` without `Drop_Reason__c` → blocked by validation rule.
+   - Attempt creating a duplicate `(Student__c, Batch__c)` Enrollment → blocked by `EnrollmentTrigger`.
+   - Note: `EnrollmentTriggerTest` passes **7/7 (100%)** with **95%** org-wide coverage (`100%` on trigger).
+4. **Security (FLS)**:
+   - Open **Setup → Permission Sets → SkillBridge Trainer Access** → show all fee fields (`Total_Fee__c`, `Amount_Paid__c`, `Balance_Due__c`, `Standard_Fee__c`) and `Payment__c` are hidden from Trainers.
+5. **Flows & Analytics**:
+   - Open **Setup → Flows** → point out all 3 Active flows (Confirmation Email, 3-Day Payment Reminder scheduled path, Register & Enroll Screen Flow).
+   - Open **SkillBridge Executive Dashboard** (`LoggedInUser` Dynamic Dashboard) + Summary/Matrix reports (mention Joined report built via Report Builder from `docs/templates/Enrollment_Payment_Joined.report-meta.xml`).
+
+## Minute 2:30 – 4:00 | Part B: Database & Python OOP CLI Demo
+1. **ER Diagram & 3NF**:
+   - Show [`docs/screenshots/10_partb_er_diagram.png`](screenshots/10_partb_er_diagram.png) and `part_b/docs/er_diagram.md` (1NF → 2NF → 3NF).
+2. **Interactive CLI**:
+   ```powershell
+   python -m part_b.app.main
+   ```
+   - Press **`1`**: polymorphic directory listing (`Student` & `Trainer` overriding `get_summary()` and implementing `Reportable` ABC).
+   - Press **`11`**: run SQL analytics live (pending fees JOIN, revenue `GROUP BY / HAVING > 20,000`, above-average enrollment subquery).
+   - Press **`10`**: simulate payment gateway failure → show **rollback with `0` orphaned rows** (`enrollments: 10 → 10`, `payments: 9 → 9`).
+3. **Automated Tests**:
+   ```powershell
+   python -m unittest discover -s part_b/tests -v
+   ```
+   - Highlight **10 / 10 tests passing in < 1 second**.
+
+## Minute 4:00 – 4:30 | Part C: AI-Assisted ADLC Wrap-Up
+- Open [`docs/part_c_ai_adlc.md`](part_c_ai_adlc.md).
+- Highlight concrete human-in-the-loop refinements: dropping excluded from trigger duplicate/capacity counts, email Flow fault paths, non-reparentable Master-Detail test refactor, GraphQL filter fix, and SQLite connection closing fix.

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSetGroup xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Bundles Counselor object/FLS permissions with enrollment reporting operations.</description>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>SkillBridge Counselor Group</label>
+    <permissionSets>SkillBridge_Counselor_Access</permissionSets>
+    <permissionSets>SkillBridge_Enrollment_Ops</permissionSets>
+    <status>Updated</status>
+</PermissionSetGroup>
